@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NAV_LINKS } from '../data/simpulData'
 import { Icon } from './Icon'
 
-export function Header({ onOpenInfo }) {
+export function Header({ onOpenInfo, onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeId, setActiveId] = useState('beranda')
@@ -88,14 +88,23 @@ export function Header({ onOpenInfo }) {
           ))}
         </nav>
 
-        <button
-          type="button"
-          className="guide inline-flex items-center gap-2 text-[14px] sm:text-[15px] font-semibold py-2 sm:py-2.5 hover:underline underline-offset-[5px]"
-          onClick={() => onOpenInfo('guide')}
-        >
-          <Icon name="book" className="hidden sm:inline-block" />
-          Panduan
-        </button>
+        <div className="flex items-center gap-3 sm:gap-5 ml-auto md:ml-0">
+          <button
+            type="button"
+            className="guide inline-flex items-center gap-2 text-[14px] sm:text-[15px] font-semibold py-2 sm:py-2.5 hover:underline underline-offset-[5px]"
+            onClick={() => onOpenInfo('guide')}
+          >
+            <Icon name="book" className="hidden sm:inline-block" />
+            Panduan
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('/login')}
+            className="hidden sm:inline-flex items-center justify-center rounded border border-current/40 px-3.5 py-2 text-[13.5px] font-semibold hover:bg-accent hover:border-accent hover:text-dark transition-colors"
+          >
+            Masuk
+          </button>
+        </div>
 
         <button
           ref={menuRef}

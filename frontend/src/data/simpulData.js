@@ -141,10 +141,10 @@ export const INFO_CONTENT = {
     intro:
       'Formulir belum tersedia dalam pratinjau ini. Anda dapat menyiapkan catatan dengan mengikuti contoh berikut.',
     list: [
-      'Kategori — Fasilitas',
-      'Lokasi — Ruang kuliah A, lantai 2',
-      'Kejadian — Proyektor tidak menyala saat kelas dimulai pada Senin pukul 09.00.',
-      'Dampak — Materi presentasi tidak dapat ditampilkan.',
+      'Kategori: Fasilitas',
+      'Lokasi: Ruang kuliah A, lantai 2',
+      'Kejadian: Proyektor tidak menyala saat kelas dimulai pada Senin pukul 09.00.',
+      'Dampak: Materi presentasi tidak dapat ditampilkan.',
     ],
   },
 }

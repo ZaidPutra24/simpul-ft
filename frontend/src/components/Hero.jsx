@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { HERO_SLIDES } from '../data/simpulData'
 import { Icon } from './Icon'
 
-export function Hero({ onOpenInfo, onTrackTicket, ticketInputRef }) {
+export function Hero({ onNavigate, onTrackTicket, ticketInputRef }) {
   const [activeSlide, setActiveSlide] = useState(0)
   const [ticket, setTicket] = useState('')
+  const [isTracking, setIsTracking] = useState(false)
+  const [trackError, setTrackError] = useState('')
   const timerRef = useRef(null)
 
   const restartTimer = useCallback(() => {
@@ -30,7 +32,15 @@ export function Hero({ onOpenInfo, onTrackTicket, ticketInputRef }) {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    onTrackTicket(ticket)
+    setTrackError('')
+    setIsTracking(true)
+    try {
+      onTrackTicket(ticket)
+    } catch {
+      setTrackError('Terjadi kendala saat memproses pelacakan tiket.')
+    } finally {
+      setIsTracking(false)
+    }
   }
 
   return (
@@ -49,7 +59,7 @@ export function Hero({ onOpenInfo, onTrackTicket, ticketInputRef }) {
             <button
               type="button"
               className="inline-flex items-center justify-center gap-2.5 font-semibold rounded bg-accent border border-accent text-dark hover:bg-accent-hover hover:border-accent-hover transition-colors flex-1 sm:flex-none whitespace-nowrap px-3 sm:px-[26px] py-[13px] sm:py-[15px] text-[14px] sm:text-[16px]"
-              onClick={() => onOpenInfo('start')}
+              onClick={() => onNavigate('/lapor')}
             >
               <Icon name="edit" className="hidden sm:inline-block" />
               Buat Laporan
@@ -57,7 +67,7 @@ export function Hero({ onOpenInfo, onTrackTicket, ticketInputRef }) {
             <button
               type="button"
               className="inline-flex items-center justify-center gap-2.5 font-semibold rounded border border-white/70 bg-dark md:bg-black/25 text-white hover:bg-white/15 hover:border-white transition-colors flex-1 sm:flex-none whitespace-nowrap px-3 sm:px-[26px] py-[13px] sm:py-[15px] text-[14px] sm:text-[16px]"
-              onClick={() => onOpenInfo('aspirasi')}
+              onClick={() => onNavigate('/aspirasi')}
             >
               <Icon name="chat" className="hidden sm:inline-block" />
               Sampaikan Aspirasi
@@ -82,43 +92,59 @@ export function Hero({ onOpenInfo, onTrackTicket, ticketInputRef }) {
           </p>
           <form
             id="track-form"
-            className="flex flex-row gap-2 sm:gap-2.5"
+            className="flex flex-col gap-2.5"
             noValidate
             onSubmit={handleSubmit}
           >
-            <div className="relative flex-1 min-w-0 flex items-center">
-              <svg
-                className="absolute left-3 sm:left-[13px] w-[18px] h-[18px] text-[#5f6570] pointer-events-none"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-3.5-3.5" />
-              </svg>
-              <input
-                ref={ticketInputRef}
-                id="ticket-input"
-                type="text"
-                name="ticket"
-                value={ticket}
-                onChange={(e) => setTicket(e.target.value)}
-                placeholder="Nomor tiket"
-                autoComplete="off"
-                aria-label="Nomor tiket laporan"
-                className="w-full h-[46px] pl-9 sm:pl-10 pr-2.5 sm:pr-3.5 border border-white/25 rounded text-[14px] text-dark bg-white placeholder-[#767c87] transition-shadow focus:outline-none focus:shadow-[0_0_0_3px_rgba(245,184,24,0.5)]"
-              />
-            </div>
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center shrink-0 font-semibold rounded bg-accent border border-accent text-dark hover:bg-accent-hover hover:border-accent-hover transition-colors h-[46px] px-3.5 sm:px-5 whitespace-nowrap text-[14px]"
+            <label
+              htmlFor="ticket-input"
+              className="text-[13px] font-semibold text-[#e4e6ea]"
             >
-              Lacak Tiket
-            </button>
+              Nomor Tiket
+            </label>
+            <div className="flex flex-row gap-2 sm:gap-2.5">
+              <div className="relative flex-1 min-w-0 flex items-center">
+                <svg
+                  className="absolute left-3 sm:left-[13px] w-[18px] h-[18px] text-[#5f6570] pointer-events-none"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" />
+                </svg>
+                <input
+                  ref={ticketInputRef}
+                  id="ticket-input"
+                  type="text"
+                  name="ticket"
+                  value={ticket}
+                  onChange={(e) => {
+                    setTicket(e.target.value)
+                    if (trackError) setTrackError('')
+                  }}
+                  placeholder="Contoh: SIMPUL-2026-0041"
+                  autoComplete="off"
+                  className="w-full h-[46px] pl-9 sm:pl-10 pr-2.5 sm:pr-3.5 border border-white/25 rounded text-[14px] text-dark bg-white placeholder-[#767c87] transition-shadow focus:outline-none focus:shadow-[0_0_0_3px_rgba(245,184,24,0.5)]"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isTracking}
+                className="inline-flex items-center justify-center shrink-0 font-semibold rounded bg-accent border border-accent text-dark hover:bg-accent-hover hover:border-accent-hover disabled:opacity-60 transition-colors h-[46px] px-3.5 sm:px-5 whitespace-nowrap text-[14px]"
+              >
+                {isTracking ? 'Melacak...' : 'Lacak Tiket'}
+              </button>
+            </div>
+            {trackError && (
+              <p role="alert" className="text-[12.5px] font-medium text-[#ffd0cc]">
+                {trackError}
+              </p>
+            )}
           </form>
         </aside>
       </div>
@@ -126,6 +152,8 @@ export function Hero({ onOpenInfo, onTrackTicket, ticketInputRef }) {
       {HERO_SLIDES.map((slide, idx) => (
         <img
           key={slide.src}
+          width="1600"
+          height="900"
           className={`${slide.className}${activeSlide === idx ? ' show' : ''}`}
           src={slide.src}
           alt={slide.alt}
@@ -137,7 +165,7 @@ export function Hero({ onOpenInfo, onTrackTicket, ticketInputRef }) {
       <div className="absolute inset-x-0 bottom-[18px] sm:bottom-[30px] z-[2] pointer-events-none">
         <div className="w-[88%] md:w-[84%] max-w-[1320px] mx-auto flex items-center justify-between">
           <div
-            className="hero-dots flex items-center gap-2 pointer-events-auto"
+            className="hero-dots flex items-center pointer-events-auto"
             role="group"
             aria-label="Indikator foto fakultas"
           >
@@ -159,7 +187,7 @@ export function Hero({ onOpenInfo, onTrackTicket, ticketInputRef }) {
           >
             <button
               type="button"
-              className="hero-prev w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] rounded bg-white/15 border border-white/20 text-white grid place-items-center backdrop-blur-[6px] transition-colors hover:bg-white/25 hover:border-white/35"
+              className="hero-prev w-[44px] h-[44px] rounded bg-white/15 border border-white/20 text-white grid place-items-center backdrop-blur-[6px] transition-colors hover:bg-white/25 hover:border-white/35"
               aria-label="Gambar sebelumnya"
               onClick={() => goToSlide(activeSlide - 1)}
             >
@@ -178,7 +206,7 @@ export function Hero({ onOpenInfo, onTrackTicket, ticketInputRef }) {
             </button>
             <button
               type="button"
-              className="hero-next w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] rounded bg-white/15 border border-white/20 text-white grid place-items-center backdrop-blur-[6px] transition-colors hover:bg-white/25 hover:border-white/35"
+              className="hero-next w-[44px] h-[44px] rounded bg-white/15 border border-white/20 text-white grid place-items-center backdrop-blur-[6px] transition-colors hover:bg-white/25 hover:border-white/35"
               aria-label="Gambar berikutnya"
               onClick={() => goToSlide(activeSlide + 1)}
             >

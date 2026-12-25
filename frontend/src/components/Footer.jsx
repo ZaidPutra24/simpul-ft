@@ -1,4 +1,4 @@
-export function Footer({ onOpenInfo, onFocusTrack }) {
+export function Footer({ onOpenInfo, onFocusTrack, onNavigate }) {
   return (
     <footer className="bg-accent text-dark pt-[52px] sm:pt-[72px]">
       <div className="w-[88%] md:w-[84%] max-w-[1320px] mx-auto">
@@ -36,7 +36,7 @@ export function Footer({ onOpenInfo, onFocusTrack }) {
               <li>
                 <button
                   type="button"
-                  onClick={() => onOpenInfo('start')}
+                  onClick={() => onNavigate('/lapor')}
                   className="hover:text-black hover:underline underline-offset-4 transition-colors"
                 >
                   Buat Laporan
@@ -45,7 +45,7 @@ export function Footer({ onOpenInfo, onFocusTrack }) {
               <li>
                 <button
                   type="button"
-                  onClick={() => onOpenInfo('aspirasi')}
+                  onClick={() => onNavigate('/aspirasi')}
                   className="hover:text-black hover:underline underline-offset-4 transition-colors"
                 >
                   Sampaikan Aspirasi
@@ -76,6 +76,15 @@ export function Footer({ onOpenInfo, onFocusTrack }) {
                 >
                   Alur Pelaporan
                 </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/login')}
+                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
+                >
+                  Masuk Staff
+                </button>
               </li>
             </ul>
           </div>

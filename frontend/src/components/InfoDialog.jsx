@@ -31,7 +31,7 @@ export function InfoDialog({ modal, onClose }) {
     >
       <button
         type="button"
-        className="close absolute top-2.5 right-4 text-[28px] w-10 h-10 grid place-items-center"
+        className="close absolute top-2.5 right-3.5 text-[28px] w-11 h-11 grid place-items-center"
         aria-label="Tutup"
         onClick={onClose}
       >
