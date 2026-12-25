@@ -1,0 +1,1706 @@
+{
+  "info": {
+    "_postman_id": "7a4d1c0e-9e2b-4c1a-8f5d-2b1e6c9a4d01",
+    "name": "SIMPUL FT API (Tahap 1–11)",
+    "description": "Koleksi lengkap SIMPUL FT. Impor environment SIMUL-FT.postman_environment.json, isi devSeedPassword, lalu jalankan folder '01 Alur cepat' secara berurutan. Kontrak: docs/API.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "devSeedPassword",
+      "value": "",
+      "type": "string",
+      "description": "DEV_SEED_PASSWORD dari .env"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "csrfToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticketNo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accessPin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "trackToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reportId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fileId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "officerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mediationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "agreementId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "aspirationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Alur cepat (ANONIM → selesai)",
+      "item": [
+        {
+          "name": "1. Buat laporan ANONIM",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports"
+            },
+            "description": "PIN dikembalikan sekali; simpan otomatis ke variabel ticketNo/accessPin.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category_code",
+                  "value": "akademik",
+                  "type": "text"
+                },
+                {
+                  "key": "identity_mode",
+                  "value": "ANONIM",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Contoh uraian laporan anonim untuk development.",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Gedung A, Ruang 301",
+                  "type": "text"
+                },
+                {
+                  "key": "incident_at",
+                  "value": "2026-12-24T10:00:00Z",
+                  "type": "text"
+                },
+                {
+                  "key": "contact_pref",
+                  "value": "email",
+                  "type": "text"
+                },
+                {
+                  "key": "urgency",
+                  "value": "normal",
+                  "type": "text"
+                },
+                {
+                  "key": "evidence",
+                  "type": "file",
+                  "src": [],
+                  "description": "Opsional: JPG/PNG/WEBP maks 20 MB, maks 5 berkas"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('ticketNo', data.ticket_no);",
+                  "  pm.collectionVariables.set('accessPin', data.access_pin);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Lacak tiket + PIN",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/track"
+            },
+            "description": "Simpan X-Track-Token (TTL 30 menit) ke variabel trackToken.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ticket_no\": \"{{ticketNo}}\",\n  \"access_pin\": \"{{accessPin}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.track_session_token) pm.collectionVariables.set('trackToken', data.track_session_token);",
+                  "  pm.collectionVariables.set('ticketNo', data.ticket_no);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Detail pelapor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Track-Token",
+                "value": "{{trackToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Pesan pelapor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Track-Token",
+                "value": "{{trackToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/messages"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Informasi tambahan dari pelapor.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. Tambah bukti pelapor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Track-Token",
+                "value": "{{trackToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/evidence"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "evidence",
+                  "type": "file",
+                  "src": [],
+                  "description": "JPG/PNG/WEBP maks 20 MB"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6. Unduh bukti dengan PIN",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Report-PIN",
+                "value": "{{accessPin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/evidence/{{fileId}}"
+            },
+            "description": "Isi fileId dari evidence_file_ids pada langkah 3 atau respons langkah 5.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. Ajukan mediasi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Track-Token",
+                "value": "{{trackToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/mediation"
+            },
+            "description": "Hanya kategori allow_mediation=true dan non-sensitif.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Mohon mediasi pimpinan prodi.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.id) pm.collectionVariables.set('mediationId', data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Login admin_simpul",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login"
+            },
+            "description": "Isi devSeedPassword sesuai DEV_SEED_PASSWORD di .env.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"DEV-ADMIN_SIMPUL\",\n  \"password\": \"{{devSeedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.access_token) pm.collectionVariables.set('accessToken', data.access_token);",
+                  "  const csrf = pm.response.cookies.get('simpul_csrf');",
+                  "  if (csrf) pm.collectionVariables.set('csrfToken', csrf.value);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8b. Daftar akun (ambil officerId)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users?limit=100"
+            },
+            "description": "Mengisi officerId dari akun berperan petugas_simpul."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (Array.isArray(data)) {",
+                  "    const officer = data.find(u => u.roles && u.roles.includes('petugas_simpul')) || data[0];",
+                  "    if (officer) pm.collectionVariables.set('officerId', officer.id);",
+                  "  } else if (data.id) {",
+                  "    pm.collectionVariables.set('userId', data.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Antrean petugas (ambil reportId)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports?limit=20"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.id) pm.collectionVariables.set('reportId', data.id);",
+                  "  if (data.ticket_no) pm.collectionVariables.set('ticketNo', data.ticket_no);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Verifikasi (diajukan → diverifikasi)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports/{{reportId}}/status"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to_status\": \"diverifikasi\",\n  \"note\": \"Bukti valid.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11. Tugaskan petugas",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports/{{reportId}}/assignments"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"officer_id\": \"{{officerId}}\",\n  \"note\": \"Tolong tindak lanjuti.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12. Login petugas bertugas",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"DEV-PETUGAS_SIMPUL\",\n  \"password\": \"{{devSeedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.access_token) pm.collectionVariables.set('accessToken', data.access_token);",
+                  "  const csrf = pm.response.cookies.get('simpul_csrf');",
+                  "  if (csrf) pm.collectionVariables.set('csrfToken', csrf.value);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13. Proses (diverifikasi → ditugaskan)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports/{{reportId}}/status"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to_status\": \"ditugaskan\",\n  \"note\": \"Ditugaskan.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "14. Proses (ditugaskan → dalam_penanganan)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports/{{reportId}}/status"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to_status\": \"dalam_penanganan\",\n  \"note\": \"Sedang ditangani.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "15. Selesai (dalam_penanganan → selesai)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports/{{reportId}}/status"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to_status\": \"selesai\",\n  \"note\": \"Penanganan selesai.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "16. Jadwalkan mediasi",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/mediations/{{mediationId}}/schedule"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mediator_id\": \"{{officerId}}\",\n  \"scheduled_at\": \"2026-12-27T14:00:00Z\",\n  \"place\": \"Ruang Rapat Dekanat\",\n  \"note\": \"Jadwal tentatif.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "17. Catat kesepakatan mediasi",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/mediations/{{mediationId}}/agreements"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Tindak lanjut sesuai prosedur.\",\n  \"due_date\": \"2026-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "18. Penilaian anonim setelah selesai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Report-PIN",
+                "value": "{{accessPin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/feedback"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Penanganan jelas.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Autentikasi",
+      "item": [
+        {
+          "name": "Login mahasiswa",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"DEV-MAHASISWA\",\n  \"password\": \"{{devSeedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.access_token) pm.collectionVariables.set('accessToken', data.access_token);",
+                  "  const csrf = pm.response.cookies.get('simpul_csrf');",
+                  "  if (csrf) pm.collectionVariables.set('csrfToken', csrf.value);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin_simpul",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"DEV-ADMIN_SIMPUL\",\n  \"password\": \"{{devSeedPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.access_token) pm.collectionVariables.set('accessToken', data.access_token);",
+                  "  const csrf = pm.response.cookies.get('simpul_csrf');",
+                  "  if (csrf) pm.collectionVariables.set('csrfToken', csrf.value);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh token (cookie + CSRF)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh"
+            },
+            "description": "Pastikan Postman menyimpan cookie simpul_refresh/simpul_csrf dari login.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.access_token) pm.collectionVariables.set('accessToken', data.access_token);",
+                  "  const csrf = pm.response.cookies.get('simpul_csrf');",
+                  "  if (csrf) pm.collectionVariables.set('csrfToken', csrf.value);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout (cookie + CSRF)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Me (identitas & izin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Pengguna (super_admin)",
+      "item": [
+        {
+          "name": "Daftar akun",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users?offset=0&limit=100"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (Array.isArray(data)) {",
+                  "    const officer = data.find(u => u.roles && u.roles.includes('petugas_simpul')) || data[0];",
+                  "    if (officer) pm.collectionVariables.set('officerId', officer.id);",
+                  "  } else if (data.id) {",
+                  "    pm.collectionVariables.set('userId', data.id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat akun",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nim_nip\": \"20249999\",\n  \"name\": \"Mahasiswa Contoh\",\n  \"email\": \"mahasiswa-contoh@example.test\",\n  \"password\": \"password-awal\",\n  \"prodi_code\": \"PRODI-TEST\",\n  \"role_codes\": [\n    \"mahasiswa\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Impor mahasiswa CSV",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/import"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"csv_content\": \"nim_nip,name,email,prodi_code\\n20249998,Mahasiswa Contoh 2,mhs2@example.test,PRODI-TEST\\n\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail akun",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Perbarui akun",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 SIMPUL (pelapor & publik)",
+      "item": [
+        {
+          "name": "Status modul",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/status"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Kategori laporan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/report-categories"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buat laporan TERBUKA (butuh login)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category_code",
+                  "value": "fasilitas",
+                  "type": "text"
+                },
+                {
+                  "key": "identity_mode",
+                  "value": "TERBUKA",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Contoh laporan fasilitas.",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Gedung B",
+                  "type": "text"
+                },
+                {
+                  "key": "incident_at",
+                  "value": "2026-12-24T09:00:00Z",
+                  "type": "text"
+                },
+                {
+                  "key": "contact_pref",
+                  "value": "email",
+                  "type": "text"
+                },
+                {
+                  "key": "urgency",
+                  "value": "rendah",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('ticketNo', data.ticket_no);",
+                  "  pm.collectionVariables.set('accessPin', data.access_pin);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buat laporan RAHASIA (butuh login)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category_code",
+                  "value": "layanan",
+                  "type": "text"
+                },
+                {
+                  "key": "identity_mode",
+                  "value": "RAHASIA",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Contoh laporan rahasia.",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Gedung C",
+                  "type": "text"
+                },
+                {
+                  "key": "incident_at",
+                  "value": "2026-12-24T09:30:00Z",
+                  "type": "text"
+                },
+                {
+                  "key": "contact_pref",
+                  "value": "email",
+                  "type": "text"
+                },
+                {
+                  "key": "urgency",
+                  "value": "normal",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('ticketNo', data.ticket_no);",
+                  "  pm.collectionVariables.set('accessPin', data.access_pin);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar laporan saya",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/mine"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail laporan (owner/token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Track-Token",
+                "value": "{{trackToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Kirim pesan pelapor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Track-Token",
+                "value": "{{trackToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/messages"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Pesan pelapor.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tambah bukti pelapor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Track-Token",
+                "value": "{{trackToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/evidence"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "evidence",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Batalkan laporan (diajukan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Track-Token",
+                "value": "{{trackToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/cancel"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unduh bukti (PIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Report-PIN",
+                "value": "{{accessPin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/evidence/{{fileId}}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Penilaian laporan selesai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Report-PIN",
+                "value": "{{accessPin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/feedback"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 4,\n  \"comment\": \"Baik.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 SIMPUL Staff",
+      "item": [
+        {
+          "name": "Antrean laporan (filter & paginasi)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports?offset=0&limit=50&status=diajukan&urgency=normal"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.id) pm.collectionVariables.set('reportId', data.id);",
+                  "  if (data.ticket_no) pm.collectionVariables.set('ticketNo', data.ticket_no);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail laporan petugas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports/{{reportId}}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah status",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports/{{reportId}}/status"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to_status\": \"diverifikasi\",\n  \"note\": \"Valid.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah kategori",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports/{{reportId}}/category?category_code=fasilitas"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pesan petugas → pelapor",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports/{{reportId}}/messages"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Mohon konfirmasi lokasi.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tugaskan petugas",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/reports/{{reportId}}/assignments"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"officer_id\": \"{{officerId}}\",\n  \"note\": \"Tindak lanjuti.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 SIMPUL Mediasi",
+      "item": [
+        {
+          "name": "Ajukan mediasi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Track-Token",
+                "value": "{{trackToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/reports/{{ticketNo}}/mediation"
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Mohon mediasi.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.id) pm.collectionVariables.set('mediationId', data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar mediasi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/mediations?offset=0&limit=50"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Monitoring tenggat kesepakatan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/mediations/agreements/monitoring?overdue_only=true"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail mediasi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/mediations/{{mediationId}}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Jadwalkan mediasi",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/mediations/{{mediationId}}/schedule"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mediator_id\": \"{{officerId}}\",\n  \"scheduled_at\": \"2026-12-27T14:00:00Z\",\n  \"place\": \"Ruang Rapat Dekanat\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Perbarui hasil mediasi",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/mediations/{{mediationId}}/result"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"selesai\",\n  \"result_note\": \"Kesepakatan tercapai.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Catat kesepakatan",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/mediations/{{mediationId}}/agreements"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Tindak lanjut sesuai prosedur.\",\n  \"due_date\": \"2026-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah status kesepakatan",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/mediations/{{mediationId}}/agreements/{{agreementId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"terpenuhi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 SIMPUL Aspirasi",
+      "item": [
+        {
+          "name": "Kirim aspirasi",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/aspirations"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"topic\": \"Saran Fasilitas\",\n  \"content\": \"Mohon perbaikan AC di Ruang 301.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Aspirasi saya",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/aspirations/mine"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar aspirasi (staff)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/aspirations"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tanggapi aspirasi",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/aspirations/{{aspirationId}}"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ditanggapi\",\n  \"response\": \"Terima kasih, kami tindak lanjuti.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 Dashboard, Konten, Notifikasi",
+      "item": [
+        {
+          "name": "Dashboard agregat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/dashboard"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ekspor dashboard CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/dashboard/export.csv"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar konten",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/content"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail konten",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/content/panduan"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah konten (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/simpul/staff/content/panduan"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Panduan Pelaporan\",\n  \"body\": \"Teks panduan resmi...\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Notifikasi saya",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications?unread_only=false&offset=0&limit=50"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (Array.isArray(data) && data.length > 0) pm.collectionVariables.set('notificationId', data[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jumlah belum dibaca",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/unread-count"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tandai dibaca",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/read"
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

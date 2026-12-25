@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simpul-ft-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.13,<2",
+    "email-validator>=2.1,<3",
+    "fastapi>=0.115.2,<1",
+    "pillow>=10.4,<12",
+    "pydantic-settings>=2.2,<3",
+    "python-multipart>=0.0.9,<1",
+    "pymysql>=1.1,<2",
+    "sqlalchemy>=2.0,<3",
+    "uvicorn[standard]>=0.27,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.27,<1",
+    "pytest>=8,<9",
+    "ruff>=0.3,<1",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI dependency injection memakai Depends/Form/File sebagai default parameter.
+"app/**/router.py" = ["B008"]
+"app/core/authorization.py" = ["B008"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
