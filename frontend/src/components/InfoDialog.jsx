@@ -1,19 +1,18 @@
 import { useEffect, useRef } from 'react'
-import { TRACK_STAGES } from '../data/simpulData'
 
-export function InfoDialog({ modal, onClose }) {
+export function InfoDialog({ category, onClose, onStartReport }) {
   const dialogRef = useRef(null)
 
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
 
-    if (modal) {
+    if (category) {
       if (!dialog.open) dialog.showModal()
     } else if (dialog.open) {
       dialog.close()
     }
-  }, [modal])
+  }, [category])
 
   const handleBackdropClick = (e) => {
     if (e.target === dialogRef.current) {
@@ -25,96 +24,75 @@ export function InfoDialog({ modal, onClose }) {
     <dialog
       ref={dialogRef}
       aria-labelledby="dialog-title"
-      className={`p-8 sm:p-11${modal?.wide ? ' wide' : ''}`}
+      className="p-8 sm:p-11"
       onClose={onClose}
       onClick={handleBackdropClick}
     >
       <button
         type="button"
         className="close absolute top-2.5 right-3.5 text-[28px] w-11 h-11 grid place-items-center"
-        aria-label="Tutup"
+        aria-label="Tutup dialog"
         onClick={onClose}
       >
         ×
       </button>
 
-      <h2 id="dialog-title">{modal?.title}</h2>
+      <h2 id="dialog-title">{category?.name}</h2>
 
-      <div id="content">
-        {modal?.type === 'info' && (
-          <>
-            <p>{modal.intro}</p>
-            <ul>
-              {modal.list.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </>
-        )}
+      {category && (
+        <div id="content">
+          <p>{category.desc}</p>
 
-        {modal?.type === 'track-empty' && (
-          <div className="track-empty">{modal.message}</div>
-        )}
-
-        {modal?.type === 'track-not-found' && (
-          <div className="track-empty">
-            Nomor tiket <strong>{modal.ticketKey}</strong> tidak ditemukan.
-            Pastikan kode tiket yang dimasukkan sudah benar.
+          <div className="flex flex-wrap gap-2 mb-4">
+            {category.is_sensitive && (
+              <span className="inline-flex items-center rounded border border-[#f2d070] bg-[#fff8e1] px-2.5 py-1 text-[12px] font-semibold text-[#5e4200]">
+                Kategori Sensitif (Satgas PPKPT)
+              </span>
+            )}
+            {category.allow_anonymous && (
+              <span className="inline-flex items-center rounded border border-line bg-surface px-2.5 py-1 text-[12px] font-semibold text-dark">
+                Mendukung Anonim
+              </span>
+            )}
+            <span className="inline-flex items-center rounded border border-line bg-surface px-2.5 py-1 text-[12px] font-semibold text-dark">
+              {category.allow_mediation ? 'Mediasi Tersedia' : 'Tanpa Mediasi'}
+            </span>
           </div>
-        )}
 
-        {modal?.type === 'track-found' && (
-          <>
-            <div className="track-head">
-              <div className="track-id">{modal.ticketKey}</div>
-              <span
-                className={`track-badge${modal.data.step >= 4 ? ' done' : ''}`}
-              >
-                {modal.data.status}
-              </span>
-            </div>
-            <div className="track-meta">
-              <span>
-                <strong>Kategori:</strong> {modal.data.kategori}
-              </span>
-              <span>
-                <strong>Tanggal Lapor:</strong> {modal.data.tanggal}
-              </span>
-              <span>
-                <strong>Unit Penanganan:</strong> {modal.data.unit}
-              </span>
-            </div>
-            <ol className="track-steps">
-              {TRACK_STAGES.map((label, idx) => {
-                const cls =
-                  idx < modal.data.step
-                    ? 'done'
-                    : idx === modal.data.step
-                      ? 'current'
-                      : undefined
-                return (
-                  <li key={label} className={cls}>
-                    <strong>Tahap {idx + 1}</strong>
-                    {label}
-                  </li>
-                )
-              })}
-            </ol>
-            <div className="track-note">
-              <strong>Catatan Terbaru:</strong> {modal.data.note}
-            </div>
-          </>
+          {category.items?.length > 0 && (
+            <>
+              <p className="text-[14px] font-semibold text-dark mb-2">
+                Contoh ruang lingkup:
+              </p>
+              <ul>
+                {category.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        {category && (
+          <button
+            type="button"
+            onClick={() => onStartReport(category.code)}
+            className="inline-flex items-center justify-center font-semibold rounded bg-accent border border-accent text-dark hover:bg-accent-hover transition-colors px-6 min-h-[46px] text-[14.5px]"
+          >
+            Laporkan Kategori Ini
+          </button>
         )}
+        <button
+          type="button"
+          id="done"
+          className="inline-flex items-center justify-center font-semibold rounded border border-dark/25 bg-white text-dark hover:border-dark transition-colors px-6 min-h-[46px] text-[14.5px]"
+          onClick={onClose}
+        >
+          Tutup
+        </button>
       </div>
-
-      <button
-        type="button"
-        id="done"
-        className="inline-flex items-center justify-center font-semibold rounded border border-dark bg-dark text-white hover:bg-[#32353b] hover:border-[#32353b] transition-colors px-[26px] py-[15px] mt-6"
-        onClick={onClose}
-      >
-        Tutup
-      </button>
     </dialog>
   )
 }

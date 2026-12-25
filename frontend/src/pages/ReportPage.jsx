@@ -1,31 +1,27 @@
-import { useMemo, useRef, useState } from 'react'
-import {
-  IDENTITY_MODES,
-  REPORT_CATEGORIES,
-  URGENCY_LEVELS,
-} from '../data/formOptions'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { InlineAlert } from '../components/StateViews'
 import { Icon } from '../components/Icon'
+import { useAuth } from '../context/AuthContext'
+import { IDENTITY_MODES, URGENCY_LEVELS } from '../data/formOptions'
+import { CATEGORY_DETAILS_BY_CODE, FALLBACK_CATEGORIES } from '../data/simpulData'
+import { createReportApi, listReportCategories, trackReportApi } from '../lib/api'
+import { formatDateTime, toIsoUtc, toLocalDateTimeInputValue } from '../lib/constants'
 
 const MAX_FILES = 5
 const MAX_BYTES = 20 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
-function generatePreviewTicket() {
-  const hex = Array.from({ length: 16 }, () =>
-    Math.floor(Math.random() * 16).toString(16).toUpperCase()
-  ).join('')
-  const pin = String(Math.floor(100000 + Math.random() * 900000))
-  return { ticketNo: `SFT-${hex}`, pin }
-}
-
-export function ReportPage({ onNavigate }) {
-  const [categoryCode, setCategoryCode] = useState('')
+export function ReportPage({ onNavigate, initialCategory = '' }) {
+  const { isAuthenticated, user, saveTrackSession } = useAuth()
+  const [categories, setCategories] = useState(FALLBACK_CATEGORIES)
+  const [categoryCode, setCategoryCode] = useState(initialCategory || '')
   const [identityMode, setIdentityMode] = useState('ANONIM')
   const [urgency, setUrgency] = useState('normal')
-  const [incidentAt, setIncidentAt] = useState('')
+  const [incidentAt, setIncidentAt] = useState(() => toLocalDateTimeInputValue())
   const [location, setLocation] = useState('')
+  const [relatedParty, setRelatedParty] = useState('')
+  const [contactPref, setContactPref] = useState('jalur aman aplikasi')
   const [description, setDescription] = useState('')
-  const [contactPref, setContactPref] = useState('')
   const [files, setFiles] = useState([])
   const [fileError, setFileError] = useState('')
   const [errors, setErrors] = useState({})
@@ -33,12 +29,47 @@ export function ReportPage({ onNavigate }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(null)
   const [copied, setCopied] = useState(false)
+  const [openingTrack, setOpeningTrack] = useState(false)
   const fileInputRef = useRef(null)
 
+  useEffect(() => {
+    if (initialCategory) setCategoryCode(initialCategory)
+  }, [initialCategory])
+
+  useEffect(() => {
+    let active = true
+    listReportCategories()
+      .then((apiItems) => {
+        if (!active || !Array.isArray(apiItems) || apiItems.length === 0) return
+        setCategories(
+          apiItems.map((item) => {
+            const fallback = CATEGORY_DETAILS_BY_CODE[item.code] || {}
+            return {
+              code: item.code,
+              name: item.name || fallback.name || item.code,
+              icon: fallback.icon || 'more',
+              desc: fallback.desc || '',
+              is_sensitive: Boolean(item.is_sensitive),
+              allow_anonymous: Boolean(item.allow_anonymous),
+              allow_mediation: Boolean(item.allow_mediation),
+            }
+          })
+        )
+      })
+      .catch(() => {
+        // Keep canonical fallback when offline
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
   const selectedCategory = useMemo(
-    () => REPORT_CATEGORIES.find((c) => c.code === categoryCode) || null,
-    [categoryCode]
+    () => categories.find((c) => c.code === categoryCode) || null,
+    [categories, categoryCode]
   )
+
+  const requiresLogin = identityMode !== 'ANONIM' && !isAuthenticated
 
   const handleFiles = (fileList) => {
     setFileError('')
@@ -73,36 +104,70 @@ export function ReportPage({ onNavigate }) {
   const validate = () => {
     const nextErrors = {}
     if (!categoryCode) nextErrors.categoryCode = 'Pilih salah satu kategori laporan.'
+    if (requiresLogin) {
+      nextErrors.identityMode = `Mode ${identityMode} memerlukan login akun terlebih dahulu.`
+    }
     if (!location.trim()) nextErrors.location = 'Tuliskan lokasi kejadian secara spesifik.'
-    if (description.trim().length < 20) {
-      nextErrors.description = 'Jelaskan kronologi kejadian minimal 20 karakter.'
+    if (!incidentAt) {
+      nextErrors.incidentAt = 'Masukkan tanggal dan waktu kejadian.'
+    } else {
+      const parsed = new Date(incidentAt)
+      if (Number.isNaN(parsed.getTime())) {
+        nextErrors.incidentAt = 'Format waktu kejadian tidak valid.'
+      } else if (parsed.getTime() > Date.now() + 5 * 60 * 1000) {
+        nextErrors.incidentAt = 'Waktu kejadian tidak boleh di masa depan.'
+      }
+    }
+    if (!contactPref.trim()) {
+      nextErrors.contactPref = 'Isi preferensi cara komunikasi (mis. email atau jalur aman aplikasi).'
+    }
+    if (description.trim().length < 10) {
+      nextErrors.description = 'Jelaskan kronologi kejadian secara ringkas dan jelas (minimal 10 karakter).'
     }
     setErrors(nextErrors)
     return Object.keys(nextErrors).length === 0
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setSubmitError('')
     if (!validate()) return
 
     setIsSubmitting(true)
     try {
-      const { ticketNo, pin } = generatePreviewTicket()
+      const formData = new FormData()
+      formData.append('category_code', categoryCode)
+      formData.append('identity_mode', identityMode)
+      formData.append('description', description.trim())
+      formData.append('location', location.trim())
+      formData.append('incident_at', toIsoUtc(incidentAt))
+      formData.append('related_party', relatedParty.trim())
+      formData.append('contact_pref', contactPref.trim())
+      formData.append('urgency', urgency)
+      for (const file of files) {
+        formData.append('evidence', file)
+      }
+
+      const created = await createReportApi(formData, {
+        anonymous: identityMode === 'ANONIM',
+      })
+
       setSubmitted({
-        ticketNo,
-        pin,
-        identityMode,
-        urgency,
+        ...created,
         category: selectedCategory,
         location: location.trim(),
-        incidentAt,
         fileCount: files.length,
-        createdAt: new Date().toLocaleString('id-ID'),
       })
       window.scrollTo({ top: 0, behavior: 'smooth' })
-    } catch {
-      setSubmitError('Gagal menyiapkan draf laporan. Silakan coba lagi.')
+    } catch (err) {
+      if (err?.details?.length) {
+        const mapped = {}
+        for (const item of err.details) {
+          if (item.field) mapped[item.field] = item.message
+        }
+        setErrors((prev) => ({ ...prev, ...mapped }))
+      }
+      setSubmitError(err?.message || 'Gagal mengirim laporan. Periksa data dan koneksi server.')
     } finally {
       setIsSubmitting(false)
     }
@@ -110,7 +175,7 @@ export function ReportPage({ onNavigate }) {
 
   const handleCopyTicket = async () => {
     if (!submitted) return
-    const text = `Nomor Tiket: ${submitted.ticketNo}\nPIN Akses: ${submitted.pin}`
+    const text = `Nomor Tiket: ${submitted.ticket_no}\nPIN Akses: ${submitted.access_pin}`
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
@@ -120,53 +185,74 @@ export function ReportPage({ onNavigate }) {
     }
   }
 
+  const handleOpenTracking = async () => {
+    if (!submitted) return
+    setOpeningTrack(true)
+    try {
+      const tracked = await trackReportApi(submitted.ticket_no, submitted.access_pin)
+      saveTrackSession(tracked.ticket_no, {
+        token: tracked.track_session_token,
+        pin: submitted.access_pin,
+        expiresIn: tracked.track_session_expires_in || 1800,
+      })
+      onNavigate(`/lacak/${encodeURIComponent(tracked.ticket_no)}`)
+    } catch {
+      onNavigate(`/lacak/${encodeURIComponent(submitted.ticket_no)}`)
+    } finally {
+      setOpeningTrack(false)
+    }
+  }
+
   const resetForm = () => {
     setCategoryCode('')
     setIdentityMode('ANONIM')
     setUrgency('normal')
-    setIncidentAt('')
+    setIncidentAt(toLocalDateTimeInputValue())
     setLocation('')
+    setRelatedParty('')
+    setContactPref('jalur aman aplikasi')
     setDescription('')
-    setContactPref('')
     setFiles([])
     setFileError('')
     setErrors({})
+    setSubmitError('')
     setSubmitted(null)
     setCopied(false)
   }
 
   if (submitted) {
     return (
-      <main className="min-h-screen bg-surface pt-[112px] pb-20">
-        <div className="w-[88%] md:w-[84%] max-w-[760px] mx-auto">
+      <main className="py-8 sm:py-10 px-5 sm:px-8 lg:px-10">
+        <div className="max-w-[780px] mx-auto">
           <div className="bg-white border border-line rounded-lg p-7 sm:p-10 shadow-sm">
-            <div className="inline-flex items-center gap-2 rounded bg-[#fff8e1] border border-[#f7d97e] px-3 py-1.5 text-[12.5px] font-semibold text-accent-ink mb-5">
-              Mode Pratinjau (belum terhubung ke server backend)
+            <div className="inline-flex items-center rounded bg-[#e9f8ef] border border-[#b6e4c8] px-3 py-1.5 text-[12.5px] font-semibold text-[#146c3a] mb-5">
+              Laporan berhasil diterima sistem
             </div>
             <h1 className="text-[28px] sm:text-[34px] font-extrabold tracking-[-0.03em] text-dark mb-3">
-              Draf Laporan Siap Dikirim
+              Simpan Nomor Tiket dan PIN Anda
             </h1>
-            <p className="text-muted text-[15px] leading-[1.65] mb-7">
-              Saat backend aktif, sistem akan menyimpan laporan Anda dan
-              menampilkan nomor tiket serta PIN akses <strong>satu kali</strong>.
-              Simpan keduanya untuk memantau perkembangan laporan.
+            <p className="text-muted text-[15px] leading-[1.65] mb-6">
+              PIN akses 6 digit hanya ditampilkan <strong>satu kali</strong> dan
+              tidak dapat dipulihkan jika hilang. Gunakan tiket dan PIN ini
+              untuk memantau perkembangan, mengirim pesan aman, atau mengunduh
+              bukti.
             </p>
 
             <div className="grid sm:grid-cols-2 gap-4 p-5 rounded-lg bg-[#141517] text-white mb-6">
               <div>
-                <span className="block text-[11px] uppercase tracking-[0.8px] text-[#b8bcc6] mb-1">
-                  Contoh Nomor Tiket
+                <span className="block text-[11px] uppercase tracking-[0.08em] text-[#b8bcc6] mb-1">
+                  Nomor Tiket
                 </span>
-                <strong className="font-mono text-[16px] sm:text-[17px] tracking-[0.5px] break-all text-accent">
-                  {submitted.ticketNo}
+                <strong className="font-mono text-[16px] sm:text-[18px] tracking-[0.5px] break-all text-accent">
+                  {submitted.ticket_no}
                 </strong>
               </div>
               <div>
-                <span className="block text-[11px] uppercase tracking-[0.8px] text-[#b8bcc6] mb-1">
-                  Contoh PIN Akses
+                <span className="block text-[11px] uppercase tracking-[0.08em] text-[#b8bcc6] mb-1">
+                  PIN Akses (Sekali Tampil)
                 </span>
-                <strong className="font-mono text-[20px] tracking-[4px] text-white">
-                  {submitted.pin}
+                <strong className="font-mono text-[22px] tracking-[4px] text-white">
+                  {submitted.access_pin}
                 </strong>
               </div>
             </div>
@@ -175,26 +261,26 @@ export function ReportPage({ onNavigate }) {
               <div>
                 <dt className="text-muted">Kategori</dt>
                 <dd className="font-semibold text-dark mt-0.5">
-                  {submitted.category?.name}
-                  {submitted.category?.isSensitive ? ' (Sensitif)' : ''}
+                  {submitted.category?.name || '-'}
+                  {submitted.category?.is_sensitive ? ' (Sensitif)' : ''}
                 </dd>
               </div>
               <div>
                 <dt className="text-muted">Mode Identitas</dt>
                 <dd className="font-semibold text-dark mt-0.5">
-                  {submitted.identityMode}
+                  {submitted.identity_mode}
                 </dd>
               </div>
               <div>
-                <dt className="text-muted">Lokasi</dt>
-                <dd className="font-semibold text-dark mt-0.5">
-                  {submitted.location}
+                <dt className="text-muted">Status Awal</dt>
+                <dd className="font-semibold text-dark mt-0.5 capitalize">
+                  {submitted.status}
                 </dd>
               </div>
               <div>
-                <dt className="text-muted">Lampiran Bukti</dt>
+                <dt className="text-muted">Waktu Diterima</dt>
                 <dd className="font-semibold text-dark mt-0.5">
-                  {submitted.fileCount} berkas
+                  {formatDateTime(submitted.created_at)}
                 </dd>
               </div>
             </dl>
@@ -203,23 +289,24 @@ export function ReportPage({ onNavigate }) {
               <button
                 type="button"
                 onClick={handleCopyTicket}
-                className="inline-flex items-center justify-center rounded bg-accent px-5 py-3 text-[14px] font-semibold text-dark hover:bg-accent-hover transition-colors"
+                className="inline-flex items-center justify-center rounded bg-accent px-5 min-h-[46px] text-[14px] font-semibold text-dark hover:bg-accent-hover transition-colors"
               >
                 {copied ? 'Berhasil Disalin' : 'Salin Tiket & PIN'}
               </button>
               <button
                 type="button"
-                onClick={resetForm}
-                className="inline-flex items-center justify-center rounded border border-dark/25 bg-white px-5 py-3 text-[14px] font-semibold text-dark hover:border-dark transition-colors"
+                disabled={openingTrack}
+                onClick={handleOpenTracking}
+                className="inline-flex items-center justify-center rounded bg-dark px-5 min-h-[46px] text-[14px] font-semibold text-white hover:bg-[#32353b] disabled:opacity-60 transition-colors"
               >
-                Buat Laporan Lain
+                {openingTrack ? 'Membuka...' : 'Pantau Laporan Sekarang'}
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('/')}
-                className="inline-flex items-center justify-center rounded px-4 py-3 text-[14px] font-semibold text-muted hover:text-dark transition-colors"
+                onClick={resetForm}
+                className="inline-flex items-center justify-center rounded border border-dark/25 bg-white px-5 min-h-[46px] text-[14px] font-semibold text-dark hover:border-dark transition-colors"
               >
-                Kembali ke Beranda
+                Buat Laporan Lain
               </button>
             </div>
           </div>
@@ -229,23 +316,16 @@ export function ReportPage({ onNavigate }) {
   }
 
   return (
-    <main className="min-h-screen bg-surface pt-[104px] pb-20">
-      <div className="w-[88%] md:w-[84%] max-w-[1100px] mx-auto">
+    <main className="py-8 sm:py-10 px-5 sm:px-8 lg:px-10">
+      <div className="max-w-[1120px] mx-auto">
         <div className="mb-8">
-          <button
-            type="button"
-            onClick={() => onNavigate('/')}
-            className="text-[14px] font-semibold text-muted hover:text-dark mb-4 inline-flex items-center gap-1.5"
-          >
-            ← Kembali ke Beranda
-          </button>
           <h1 className="text-[32px] sm:text-[40px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
             Buat Laporan Pengaduan
           </h1>
           <p className="mt-3 text-muted max-w-[680px] leading-[1.6]">
             Sampaikan kejadian yang Anda alami atau saksikan di lingkungan
-            Fakultas Teknik UHO. Semua bidang pada formulir ini sudah
-            disesuaikan dengan struktur data API SIMPUL FT.
+            Fakultas Teknik UHO. Laporan dienkripsi di server dan dapat dibuat
+            secara anonim tanpa login.
           </p>
         </div>
 
@@ -264,7 +344,7 @@ export function ReportPage({ onNavigate }) {
                 Pilih satu kategori yang paling menggambarkan masalah utama.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {REPORT_CATEGORIES.map((cat) => {
+                {categories.map((cat) => {
                   const active = categoryCode === cat.code
                   return (
                     <button
@@ -275,7 +355,7 @@ export function ReportPage({ onNavigate }) {
                         setCategoryCode(cat.code)
                         setErrors((prev) => ({ ...prev, categoryCode: undefined }))
                       }}
-                      className={`flex flex-col items-start gap-2 rounded border p-3.5 text-left transition-colors ${
+                      className={`flex flex-col items-start gap-2 rounded border p-3.5 min-h-[82px] text-left transition-colors ${
                         active
                           ? 'border-accent bg-[#fff8e1] text-dark'
                           : 'border-line bg-white hover:border-dark/35 text-dark'
@@ -298,24 +378,24 @@ export function ReportPage({ onNavigate }) {
                 </p>
               )}
 
-              {selectedCategory?.isSensitive && (
+              {selectedCategory?.is_sensitive && (
                 <div className="mt-4 p-4 rounded border-l-4 border-accent bg-[#fff8e1] text-[13.5px] leading-[1.6] text-[#5e4200]">
                   <strong className="block text-dark mb-1">
                     Kategori Sensitif: Penanganan Terbatas
                   </strong>
                   Laporan ini hanya dapat diakses oleh Satgas PPKPT dan petugas
-                  berwenang. Opsi mediasi dinonaktifkan untuk kategori ini.
-                  Gunakan mode <strong>Anonim</strong> atau{' '}
-                  <strong>Rahasia</strong> bila diperlukan.
+                  berwenang (target respons awal 1 x 24 jam). Mediasi
+                  dinonaktifkan untuk kategori ini. Anda dapat memilih mode{' '}
+                  <strong>Anonim</strong> atau <strong>Rahasia</strong>.
                 </div>
               )}
             </fieldset>
 
             {/* 2. Mode Identitas */}
-            <div>
-              <label className="block text-[15px] font-bold text-dark mb-1.5">
+            <fieldset>
+              <legend className="block text-[15px] font-bold text-dark mb-1.5">
                 2. Mode Identitas Pelapor
-              </label>
+              </legend>
               <div className="grid sm:grid-cols-3 gap-3 mt-3">
                 {IDENTITY_MODES.map((mode) => {
                   const active = identityMode === mode.value
@@ -333,7 +413,10 @@ export function ReportPage({ onNavigate }) {
                         name="identity_mode"
                         value={mode.value}
                         checked={active}
-                        onChange={(e) => setIdentityMode(e.target.value)}
+                        onChange={(e) => {
+                          setIdentityMode(e.target.value)
+                          setErrors((prev) => ({ ...prev, identityMode: undefined }))
+                        }}
                         className="sr-only"
                       />
                       <span className="block text-[14.5px] font-bold text-dark mb-1">
@@ -346,14 +429,39 @@ export function ReportPage({ onNavigate }) {
                   )
                 })}
               </div>
-              {identityMode !== 'ANONIM' && (
-                <p className="mt-2.5 text-[12.5px] text-muted">
-                  Catatan: saat terhubung ke backend, mode{' '}
-                  <strong>{identityMode}</strong> memerlukan akun mahasiswa
-                  yang sudah masuk (Bearer token).
+
+              {requiresLogin && (
+                <div className="mt-3">
+                  <InlineAlert tone="warning" title={`Mode ${identityMode} memerlukan login`}>
+                    <p>
+                      Untuk mengirim laporan dengan identitas{' '}
+                      <strong>{identityMode}</strong>, masuk terlebih dahulu
+                      menggunakan akun mahasiswa Anda, atau pilih mode{' '}
+                      <strong>Anonim</strong>.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/login?redirect=/lapor')}
+                      className="mt-2.5 inline-flex items-center justify-center rounded bg-dark px-4 min-h-[44px] text-[13px] font-semibold text-white hover:bg-[#32353b] transition-colors"
+                    >
+                      Masuk Akun Sekarang
+                    </button>
+                  </InlineAlert>
+                </div>
+              )}
+
+              {isAuthenticated && identityMode !== 'ANONIM' && (
+                <p className="mt-2.5 text-[13px] text-muted">
+                  Terkait dengan akun: <strong className="text-dark">{user?.name}</strong> (
+                  {user?.nim_nip}).
                 </p>
               )}
-            </div>
+              {errors.identityMode && (
+                <p className="mt-2 text-[13px] font-medium text-[#b42318]">
+                  {errors.identityMode}
+                </p>
+              )}
+            </fieldset>
 
             {/* 3. Detail Kejadian */}
             <div className="grid sm:grid-cols-2 gap-5">
@@ -387,16 +495,42 @@ export function ReportPage({ onNavigate }) {
                   htmlFor="report-date"
                   className="block text-[14px] font-bold text-dark mb-1.5"
                 >
-                  Waktu Kejadian (opsional)
+                  Waktu Kejadian <span className="text-[#b42318]">*</span>
                 </label>
                 <input
                   id="report-date"
                   type="datetime-local"
                   value={incidentAt}
-                  onChange={(e) => setIncidentAt(e.target.value)}
+                  max={toLocalDateTimeInputValue()}
+                  onChange={(e) => {
+                    setIncidentAt(e.target.value)
+                    setErrors((prev) => ({ ...prev, incidentAt: undefined }))
+                  }}
                   className="w-full h-[46px] px-3.5 rounded border border-line text-[14px] text-dark focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
                 />
+                {errors.incidentAt && (
+                  <p className="mt-1.5 text-[13px] font-medium text-[#b42318]">
+                    {errors.incidentAt}
+                  </p>
+                )}
               </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="report-related-party"
+                className="block text-[14px] font-bold text-dark mb-1.5"
+              >
+                Pihak atau Unit Terkait (opsional)
+              </label>
+              <input
+                id="report-related-party"
+                type="text"
+                value={relatedParty}
+                onChange={(e) => setRelatedParty(e.target.value)}
+                placeholder="Contoh: Pengelola Laboratorium Komputer atau Subbagian Akademik"
+                className="w-full h-[46px] px-3.5 rounded border border-line text-[14px] text-dark placeholder:text-[#767c87] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+              />
             </div>
 
             <div>
@@ -424,7 +558,7 @@ export function ReportPage({ onNavigate }) {
                     {errors.description}
                   </span>
                 ) : (
-                  <span className="text-muted">Minimal 20 karakter.</span>
+                  <span className="text-muted">Minimal 10 karakter.</span>
                 )}
                 <span className="text-muted">{description.trim().length} karakter</span>
               </div>
@@ -458,16 +592,25 @@ export function ReportPage({ onNavigate }) {
                   htmlFor="report-contact"
                   className="block text-[14px] font-bold text-dark mb-1.5"
                 >
-                  Preferensi Kontak (opsional)
+                  Preferensi Komunikasi Aman{' '}
+                  <span className="text-[#b42318]">*</span>
                 </label>
                 <input
                   id="report-contact"
                   type="text"
                   value={contactPref}
-                  onChange={(e) => setContactPref(e.target.value)}
-                  placeholder="Contoh: email atau telepon"
+                  onChange={(e) => {
+                    setContactPref(e.target.value)
+                    setErrors((prev) => ({ ...prev, contactPref: undefined }))
+                  }}
+                  placeholder="Contoh: email, telepon, atau jalur aman aplikasi"
                   className="w-full h-[46px] px-3.5 rounded border border-line text-[14px] text-dark placeholder:text-[#767c87] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
                 />
+                {errors.contactPref && (
+                  <p className="mt-1.5 text-[13px] font-medium text-[#b42318]">
+                    {errors.contactPref}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -481,8 +624,7 @@ export function ReportPage({ onNavigate }) {
               </label>
               <p className="text-[13px] text-muted mb-3">
                 Maksimal 5 gambar (JPG, PNG, atau WebP), ukuran maks 20 MB per
-                file. Samarkan data pribadi yang tidak relevan sebelum
-                mengunggah.
+                berkas. Metadata foto (EXIF) otomatis dibersihkan di server.
               </p>
               <div className="rounded-lg border border-dashed border-[#c7cbd3] bg-surface p-5 text-center">
                 <input
@@ -497,7 +639,7 @@ export function ReportPage({ onNavigate }) {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center justify-center rounded border border-dark/25 bg-white px-4 py-2.5 text-[14px] font-semibold text-dark hover:border-dark transition-colors"
+                  className="inline-flex items-center justify-center rounded border border-dark/25 bg-white px-4 min-h-[44px] text-[14px] font-semibold text-dark hover:border-dark transition-colors"
                 >
                   Pilih Berkas Gambar
                 </button>
@@ -527,7 +669,7 @@ export function ReportPage({ onNavigate }) {
                         <button
                           type="button"
                           onClick={() => removeFile(idx)}
-                          className="text-[12.5px] font-semibold text-[#b42318] hover:underline"
+                          className="min-h-[36px] px-2 text-[12.5px] font-semibold text-[#b42318] hover:underline"
                         >
                           Hapus
                         </button>
@@ -538,60 +680,54 @@ export function ReportPage({ onNavigate }) {
               )}
             </div>
 
-            {submitError && (
-              <div
-                role="alert"
-                className="rounded border border-[#f5c2c0] bg-[#fef3f2] px-4 py-3 text-[13.5px] font-medium text-[#b42318]"
-              >
-                {submitError}
-              </div>
-            )}
+            {submitError && <InlineAlert tone="error">{submitError}</InlineAlert>}
 
             <div className="pt-2 border-t border-line flex flex-wrap items-center justify-between gap-4">
               <p className="text-[12.5px] text-muted max-w-[380px]">
-                Pratinjau UI: pengiriman saat ini hanya membuat contoh tiket
-                secara lokal di browser.
+                Data laporan dikirim terenkripsi ke API SIMPUL FT (
+                <code className="text-[12px]">POST /api/v1/simpul/reports</code>
+                ).
               </p>
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="inline-flex items-center justify-center rounded bg-accent px-7 py-3.5 text-[15px] font-semibold text-dark hover:bg-accent-hover disabled:opacity-60 transition-colors"
+                disabled={isSubmitting || requiresLogin}
+                className="inline-flex items-center justify-center rounded bg-accent px-7 min-h-[48px] text-[15px] font-semibold text-dark hover:bg-accent-hover disabled:opacity-60 transition-colors"
               >
-                {isSubmitting ? 'Mengirim...' : 'Kirim Laporan'}
+                {isSubmitting ? 'Mengirim Laporan...' : 'Kirim Laporan'}
               </button>
             </div>
           </form>
 
-          <aside className="bg-white border border-line rounded-lg p-6 space-y-5 lg:sticky lg:top-[96px]">
+          <aside className="bg-white border border-line rounded-lg p-6 space-y-5 lg:sticky lg:top-8">
             <h2 className="text-[17px] font-bold text-dark">
-              Sebelum Mengirim
+              Panduan Singkat
             </h2>
             <ul className="space-y-3 text-[13.5px] leading-[1.6] text-muted list-disc pl-5">
               <li>Pastikan lokasi dan urutan kejadian tertulis jelas.</li>
               <li>
-                Untuk laporan <strong>Anonim</strong>, simpan baik-baik nomor
-                tiket dan PIN 6 digit karena hanya tampil satu kali.
+                Simpan baik-baik nomor tiket dan PIN 6 digit yang muncul setelah
+                pengiriman karena PIN hanya tampil satu kali.
               </li>
               <li>
-                Metadata foto (EXIF) akan otomatis dibersihkan saat diunggah ke
-                backend.
-              </li>
-              <li>
-                Target respons awal: <strong>1 × 24 jam</strong> untuk kasus
+                Target respons awal: <strong>1 x 24 jam</strong> untuk kasus
                 sensitif, dan <strong>3 hari kerja</strong> untuk kategori
                 lainnya.
               </li>
             </ul>
-            <div className="pt-4 border-t border-line">
-              <p className="text-[13px] text-muted mb-2">
-                Hanya ingin menyampaikan saran atau usulan tanpa pengaduan?
-              </p>
+            <div className="pt-4 border-t border-line space-y-2.5">
+              <button
+                type="button"
+                onClick={() => onNavigate('/informasi')}
+                className="block text-[14px] font-semibold text-accent-ink hover:underline"
+              >
+                Baca Hak Korban & Prosedur
+              </button>
               <button
                 type="button"
                 onClick={() => onNavigate('/aspirasi')}
-                className="text-[14px] font-semibold text-accent-ink hover:underline"
+                className="block text-[14px] font-semibold text-dark hover:underline"
               >
-                Buka Form Aspirasi
+                Buka Form Aspirasi Non-Pengaduan
               </button>
             </div>
           </aside>

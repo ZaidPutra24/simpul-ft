@@ -1,8 +1,8 @@
-export function Footer({ onOpenInfo, onFocusTrack, onNavigate }) {
+export function Footer({ onNavigate }) {
   return (
     <footer className="bg-accent text-dark pt-[52px] sm:pt-[72px]">
       <div className="w-[88%] md:w-[84%] max-w-[1320px] mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.55fr_.9fr_.9fr_1.45fr] gap-8 sm:gap-11 pb-[38px] sm:pb-[56px]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1.4fr] gap-8 sm:gap-12 pb-[38px] sm:pb-[56px]">
           <div>
             <div className="flex items-center gap-3.5 mb-[22px]">
               <img
@@ -21,125 +21,111 @@ export function Footer({ onOpenInfo, onFocusTrack, onNavigate }) {
                 </small>
               </div>
             </div>
-            <p className="text-[14px] leading-[1.65] text-dark/85 lg:max-w-[300px]">
+            <p className="text-[14px] leading-[1.65] text-dark/90 lg:max-w-[340px]">
               Sistem Informasi, Mediasi, Pengaduan, dan Umpan Balik Fakultas
               Teknik Universitas Halu Oleo. Identitas pelapor dan isi laporan
               dijaga kerahasiaannya.
             </p>
           </div>
 
-          <div>
-            <h3 className="text-[15px] font-bold text-dark mb-[18px]">
-              Layanan
-            </h3>
-            <ul className="flex flex-col gap-[13px] list-none p-0 m-0 text-[14px] text-dark/85">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/lapor')}
-                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
-                >
-                  Buat Laporan
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/aspirasi')}
-                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
-                >
-                  Sampaikan Aspirasi
-                </button>
-              </li>
-              <li>
-                <a
-                  href="#lacak"
-                  onClick={onFocusTrack}
-                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
-                >
-                  Lacak Tiket
-                </a>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onOpenInfo('guide')}
-                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
-                >
-                  Panduan Pelaporan
-                </button>
-              </li>
-              <li>
-                <a
-                  href="#alur"
-                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
-                >
-                  Alur Pelaporan
-                </a>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/login')}
-                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
-                >
-                  Masuk Staff
-                </button>
-              </li>
-            </ul>
+          <div className="grid grid-cols-2 gap-6">
+            <div>
+              <h3 className="text-[15px] font-bold text-dark mb-[16px]">
+                Layanan
+              </h3>
+              <ul className="flex flex-col gap-[12px] list-none p-0 m-0 text-[14px] text-dark/90">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/lapor')}
+                    className="hover:text-black hover:underline underline-offset-4 transition-colors"
+                  >
+                    Buat Laporan
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/aspirasi')}
+                    className="hover:text-black hover:underline underline-offset-4 transition-colors"
+                  >
+                    Sampaikan Aspirasi
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/lacak')}
+                    className="hover:text-black hover:underline underline-offset-4 transition-colors"
+                  >
+                    Lacak Tiket
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/informasi')}
+                    className="hover:text-black hover:underline underline-offset-4 transition-colors"
+                  >
+                    Panduan & Hak Korban
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/login')}
+                    className="hover:text-black hover:underline underline-offset-4 transition-colors"
+                  >
+                    Masuk Akun
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-[15px] font-bold text-dark mb-[16px]">
+                Tautan Resmi
+              </h3>
+              <ul className="flex flex-col gap-[12px] list-none p-0 m-0 text-[14px] text-dark/90">
+                <li>
+                  <a
+                    href="https://eng.uho.ac.id"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-black hover:underline underline-offset-4 transition-colors"
+                  >
+                    Fakultas Teknik UHO
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://uho.ac.id"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-black hover:underline underline-offset-4 transition-colors"
+                  >
+                    Universitas Halu Oleo
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://ppid.uho.ac.id"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-black hover:underline underline-offset-4 transition-colors"
+                  >
+                    PPID UHO
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div>
-            <h3 className="text-[15px] font-bold text-dark mb-[18px]">
-              Tautan
+            <h3 className="text-[15px] font-bold text-dark mb-[16px]">
+              Kontak Fakultas
             </h3>
-            <ul className="flex flex-col gap-[13px] list-none p-0 m-0 text-[14px] text-dark/85">
-              <li>
-                <a
-                  href="https://eng.uho.ac.id"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
-                >
-                  Fakultas Teknik UHO
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://uho.ac.id"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
-                >
-                  Universitas Halu Oleo
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://ppid.uho.ac.id"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
-                >
-                  PPID UHO
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#faq"
-                  className="hover:text-black hover:underline underline-offset-4 transition-colors"
-                >
-                  Pertanyaan Umum
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-[15px] font-bold text-dark mb-[18px]">
-              Kontak
-            </h3>
-            <ul className="flex flex-col gap-4 list-none p-0 m-0 text-[14px] leading-[1.6] text-dark/85">
+            <ul className="flex flex-col gap-4 list-none p-0 m-0 text-[14px] leading-[1.6] text-dark/90">
               <li className="flex items-start gap-2.5">
                 <svg
                   className="w-[17px] h-[17px] shrink-0 mt-[3px] text-dark"

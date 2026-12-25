@@ -43,202 +43,164 @@ export const NAV_LINKS = [
   { href: '#faq', id: 'faq', label: 'FAQ' },
 ]
 
-export const CATEGORIES = [
-  {
+export const CATEGORY_DETAILS_BY_CODE = {
+  kekerasan: {
+    code: 'kekerasan',
     icon: 'shield',
     name: 'Kekerasan',
     desc: 'Kekerasan fisik, verbal, psikis, atau seksual.',
+    is_sensitive: true,
+    allow_anonymous: true,
+    allow_mediation: false,
     items: [
       'Ancaman atau tindakan yang membahayakan mahasiswa.',
       'Kontak fisik atau tindakan seksual tanpa persetujuan.',
+      'Ditangani secara terbatas oleh Satgas PPKPT dengan target respons awal 1 x 24 jam.',
     ],
   },
-  {
+  perundungan: {
+    code: 'perundungan',
     icon: 'people',
     name: 'Perundungan',
     desc: 'Intimidasi, penghinaan, atau pelecehan.',
+    is_sensitive: true,
+    allow_anonymous: true,
+    allow_mediation: false,
     items: [
-      'Ejekan berulang di grup kelas.',
+      'Ejekan berulang di grup kelas atau lingkungan kampus.',
       'Intimidasi saat kegiatan kemahasiswaan.',
+      'Ditangani secara terbatas oleh Satgas PPKPT dengan perlindungan kerahasiaan identitas.',
     ],
   },
-  {
+  diskriminasi: {
+    code: 'diskriminasi',
     icon: 'balance',
     name: 'Diskriminasi',
     desc: 'Perlakuan tidak adil di lingkungan fakultas.',
+    is_sensitive: true,
+    allow_anonymous: true,
+    allow_mediation: false,
     items: [
       'Pembatasan akses kegiatan karena latar belakang mahasiswa.',
       'Perbedaan perlakuan dalam layanan karena identitas seseorang.',
+      'Ditangani secara terbatas oleh Satgas PPKPT tanpa mekanisme mediasi wajib.',
     ],
   },
-  {
+  akademik: {
+    code: 'akademik',
     icon: 'cap',
     name: 'Akademik',
     desc: 'Nilai, jadwal kuliah, dosen, dan bimbingan.',
+    is_sensitive: false,
+    allow_anonymous: true,
+    allow_mediation: true,
     items: [
       'Nilai tidak sesuai dengan hasil penilaian yang disampaikan.',
-      'Jadwal dua mata kuliah wajib bertabrakan.',
+      'Jadwal dua mata kuliah wajib bertabrakan atau kendala pembimbingan.',
     ],
   },
-  {
+  administrasi: {
+    code: 'administrasi',
     icon: 'file',
     name: 'Administrasi',
     desc: 'Persuratan dan prosedur layanan akademik.',
+    is_sensitive: false,
+    allow_anonymous: true,
+    allow_mediation: true,
     items: [
       'Status permohonan surat belum jelas.',
       'Data pada surat keterangan keliru.',
     ],
   },
-  {
+  fasilitas: {
+    code: 'fasilitas',
     icon: 'building',
     name: 'Fasilitas',
     desc: 'Ruang kelas, laboratorium, toilet, dan fasilitas umum.',
-    items: ['Proyektor kelas tidak berfungsi.', 'Keran di laboratorium bocor.'],
+    is_sensitive: false,
+    allow_anonymous: true,
+    allow_mediation: true,
+    items: [
+      'Proyektor ruang kelas tidak berfungsi.',
+      'Kerusakan perangkat atau keran di laboratorium.',
+    ],
   },
-  {
+  layanan: {
+    code: 'layanan',
     icon: 'chat',
     name: 'Etika Pelayanan',
     desc: 'Perilaku petugas dan kualitas pelayanan.',
+    is_sensitive: false,
+    allow_anonymous: true,
+    allow_mediation: true,
     items: [
       'Petugas menggunakan bahasa yang merendahkan.',
       'Petugas mengabaikan permintaan informasi layanan.',
     ],
   },
-  {
+  lainnya: {
+    code: 'lainnya',
     icon: 'more',
     name: 'Lainnya',
     desc: 'Masalah di luar tujuh kategori lainnya.',
+    is_sensitive: false,
+    allow_anonymous: true,
+    allow_mediation: true,
     items: [
       'Gangguan ketertiban di area kampus.',
       'Kendala koordinasi kegiatan antarorganisasi mahasiswa.',
     ],
   },
-]
-
-export const INFO_CONTENT = {
-  aspirasi: {
-    title: 'Sampaikan Aspirasi',
-    intro:
-      'Aspirasi dapat berupa usulan tanpa perlu mengajukan pengaduan. Formulir aspirasi belum aktif pada pratinjau ini.',
-    list: [
-      'Usulan penambahan ruang belajar bersama.',
-      'Saran perbaikan layanan akademik.',
-      'Masukan untuk kegiatan atau kebijakan fakultas.',
-    ],
-  },
-  guide: {
-    title: 'Panduan Pelaporan',
-    intro: 'Agar laporan mudah dipahami, sertakan informasi berikut.',
-    list: [
-      'Lokasi spesifik, misalnya nama gedung dan nomor ruang.',
-      'Tanggal, waktu, dan urutan kejadian.',
-      'Dampak yang Anda alami dan perbaikan yang diharapkan.',
-      'Foto atau dokumen pendukung tanpa data pribadi yang tidak relevan.',
-    ],
-  },
-  start: {
-    title: 'Siapkan laporan Anda',
-    intro:
-      'Formulir belum tersedia dalam pratinjau ini. Anda dapat menyiapkan catatan dengan mengikuti contoh berikut.',
-    list: [
-      'Kategori: Fasilitas',
-      'Lokasi: Ruang kuliah A, lantai 2',
-      'Kejadian: Proyektor tidak menyala saat kelas dimulai pada Senin pukul 09.00.',
-      'Dampak: Materi presentasi tidak dapat ditampilkan.',
-    ],
-  },
 }
 
-CATEGORIES.forEach((cat, idx) => {
-  INFO_CONTENT[String(idx)] = {
-    title: cat.name,
-    intro: 'Contoh laporan dalam kategori ini',
-    list:
-      idx < 3
-        ? [
-            ...cat.items,
-            'Untuk laporan sensitif, siapkan cara komunikasi yang aman. Hindari membagikan identitas atau bukti di ruang publik.',
-          ]
-        : cat.items,
-  }
-})
+export const FALLBACK_CATEGORIES = Object.values(CATEGORY_DETAILS_BY_CODE)
 
 export const FLOW_STEPS = [
   {
-    title: 'Laporan diterima',
-    desc: 'Pelapor memperoleh bukti penerimaan dan nomor tiket untuk memantau laporan.',
+    title: 'Laporan diajukan',
+    desc: 'Pelapor memperoleh nomor tiket otomatis dan PIN 6 digit (sekali tampil) untuk memantau laporan.',
   },
   {
     title: 'Verifikasi awal',
-    desc: 'Petugas memeriksa kelengkapan informasi dan menentukan kategori laporan.',
+    desc: 'Admin SIMPUL atau Satgas PPKPT memeriksa kelengkapan informasi dan menentukan kategori laporan.',
   },
   {
-    title: 'Penanganan',
-    desc: 'Petugas meneruskan laporan kepada unit yang berwenang.',
+    title: 'Penugasan',
+    desc: 'Laporan diteruskan kepada petugas atau unit yang berwenang sesuai sensitivitas kasus.',
   },
   {
-    title: 'Tindak lanjut',
-    desc: 'Unit terkait melakukan klarifikasi atau mengambil tindakan sesuai prosedur. Mediasi hanya berlaku untuk masalah yang sesuai.',
+    title: 'Penanganan & tindak lanjut',
+    desc: 'Petugas melakukan klarifikasi, komunikasi aman, atau mediasi (khusus kategori yang memperbolehkan mediasi).',
   },
   {
     title: 'Penyelesaian',
-    desc: 'Petugas menyampaikan hasil penanganan kepada pelapor melalui jalur komunikasi yang aman.',
+    desc: 'Hasil penanganan disampaikan secara aman melalui kanal pesan tiket dan status diperbarui menjadi selesai.',
   },
   {
-    title: 'Evaluasi',
-    desc: 'Pelapor dapat menilai layanan dan memberikan umpan balik.',
+    title: 'Evaluasi layanan',
+    desc: 'Pelapor dapat memberikan penilaian 1 sampai 5 beserta umpan balik setelah laporan dinyatakan selesai.',
   },
 ]
 
 export const FAQ_ITEMS = [
   {
-    q: 'Apakah saya sudah bisa mengirim laporan?',
-    a: 'Halaman ini masih berupa pratinjau. Formulir belum tersedia dan belum ada laporan yang diterima melalui situs ini.',
+    q: 'Apakah saya bisa melapor secara anonim tanpa login?',
+    a: 'Ya. Mode Anonim tidak memerlukan akun dan tidak menyimpan identitas pelapor. Anda akan menerima nomor tiket dan PIN 6 digit satu kali tampil sebagai satu-satunya kunci untuk melacak dan berkomunikasi.',
   },
   {
-    q: 'Bisakah saya melapor secara anonim?',
-    a: 'Rancangan SIMPUL FT menyediakan opsi anonim untuk kategori tertentu. Pelapor dapat memantau perkembangan menggunakan kode tiket tanpa membuka identitas.',
+    q: 'Apa perbedaan mode Terbuka, Rahasia, dan Anonim?',
+    a: 'Terbuka menampilkan identitas akun Anda kepada petugas yang menangani. Rahasia menyimpan akun secara terenkripsi namun menyembunyikan identitas dari petugas yang tidak berwenang. Anonim tidak mengaitkan akun apa pun ke laporan maupun berkas bukti.',
   },
   {
-    q: 'Bagaimana laporan kekerasan ditangani?',
-    a: 'Rancangan layanan membatasi akses informasi kepada petugas berwenang. Kasus dapat diteruskan ke Satgas PPKPT atau unit resmi terkait, disertai rujukan pendampingan sesuai kebutuhan.',
+    q: 'Bagaimana laporan kekerasan, perundungan, dan diskriminasi ditangani?',
+    a: 'Ketiga kategori tersebut bersifat sensitif dengan target respons awal 1 x 24 jam. Akses detail kasus dan bukti dibatasi khusus bagi Satgas PPKPT, Super Admin, dan Auditor, serta opsi mediasi dinonaktifkan.',
   },
   {
-    q: 'Bagaimana jika masalah saya mencakup dua kategori?',
-    a: 'Pilih kategori yang paling sesuai dengan masalah utama. Misalnya, jika proyektor rusak mengganggu perkuliahan, pilih Fasilitas dan jelaskan dampaknya pada kegiatan belajar.',
+    q: 'Berkas bukti apa saja yang bisa diunggah?',
+    a: 'Anda dapat melampirkan maksimal 5 gambar berformat JPG, PNG, atau WebP dengan ukuran hingga 20 MB per berkas. Metadata EXIF foto otomatis dibersihkan di server demi keamanan pelapor.',
   },
   {
-    q: 'Apa saja yang perlu saya siapkan?',
-    a: 'Catat tempat, tanggal, dan hal yang Anda alami atau lihat. Jika menyertakan tangkapan layar, samarkan nomor telepon, kata sandi, dan data pribadi lain yang tidak relevan.',
+    q: 'Apakah saya perlu login untuk menyampaikan aspirasi?',
+    a: 'Ya. Pengiriman aspirasi non-pengaduan memerlukan akun mahasiswa atau civitas yang aktif agar tanggapan resmi dari fakultas dapat dikirimkan kembali ke akun Anda.',
   },
 ]
-
-export const TRACK_STAGES = [
-  'Laporan diterima',
-  'Verifikasi awal',
-  'Penanganan',
-  'Tindak lanjut',
-  'Penyelesaian',
-  'Evaluasi',
-]
-
-export const SAMPLE_TICKETS = {
-  'SIMPUL-2026-0041': {
-    kategori: 'Fasilitas',
-    judul: 'Proyektor Ruang Kuliah A Lantai 2 tidak menyala',
-    tanggal: '12 Desember 2026',
-    unit: 'Bagian Sarana & Prasarana FT UHO',
-    step: 3,
-    status: 'Dalam Tindak Lanjut',
-    note: 'Tim teknisi telah menjadwalkan pengecekan dan penggantian kabel proyektor di Ruang Kuliah A lantai 2.',
-  },
-  'SIMPUL-2026-0087': {
-    kategori: 'Administrasi',
-    judul: 'Perbaikan data pada surat keterangan aktif kuliah',
-    tanggal: '04 Desember 2026',
-    unit: 'Subbagian Akademik & Kemahasiswaan',
-    step: 5,
-    status: 'Selesai',
-    note: 'Surat keterangan aktif kuliah yang telah diperbaiki tersedia dan dapat diambil di loket layanan akademik atau diunduh melalui akun mahasiswa.',
-  },
-}

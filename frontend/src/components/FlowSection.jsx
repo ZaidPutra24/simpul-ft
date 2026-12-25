@@ -11,9 +11,9 @@ export function FlowSection() {
           <h2 className="text-[clamp(32px,2.8vw,48px)] font-bold tracking-[-0.04em] leading-[1.16] mb-6 md:mb-0">
             Alur Pelaporan
           </h2>
-          <p className="mt-4 text-muted md:max-w-[350px]">
-            Berikut rancangan proses penanganan di SIMPUL FT. Pengiriman dan
-            pelacakan tiket belum aktif pada pratinjau ini.
+          <p className="mt-4 text-muted md:max-w-[350px] leading-[1.6]">
+            Setiap laporan tercatat dalam sistem dengan nomor tiket, linimasa
+            status yang terverifikasi, serta target respons awal yang terukur.
           </p>
         </div>
         <ol className="steps">
