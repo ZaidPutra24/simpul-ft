@@ -16,6 +16,9 @@ export const ICON_PATHS = {
   file: 'M14 2H6Q4 2 4 4V20Q4 22 6 22H18Q20 22 20 20V8L14 2V8H20M8 12H16M8 16H14',
   shield:
     'M12 2Q8 5 3.5 5V11Q3.5 18 12 22Q20.5 18 20.5 11V5Q16 5 12 2ZM8 12L11 15L16 9',
+  grid: 'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
+  bell: 'M18 8A6 6 0 0 0 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8ZM13.7 21A2 2 0 0 1 10.3 21',
+  inbox: 'M3 13L5 4H19L21 13V19Q21 21 19 21H5Q3 21 3 19ZM3 13H8L10 16H14L16 13H21',
 }
 
 export const HERO_SLIDES = [
@@ -184,8 +187,8 @@ export const FLOW_STEPS = [
 
 export const FAQ_ITEMS = [
   {
-    q: 'Apakah saya bisa melapor secara anonim tanpa login?',
-    a: 'Ya. Mode Anonim tidak memerlukan akun dan tidak menyimpan identitas pelapor. Anda akan menerima nomor tiket dan PIN 6 digit satu kali tampil sebagai satu-satunya kunci untuk melacak dan berkomunikasi.',
+    q: 'Apakah saya bisa melapor secara anonim?',
+    a: 'Ya. Pelapor tetap masuk terlebih dahulu untuk mengakses formulir, namun bila memilih mode Anonim, identitas akun Anda tidak dikirim maupun disimpan pada laporan. Anda akan menerima nomor tiket dan PIN 6 digit satu kali tampil untuk melacak dan berkomunikasi.',
   },
   {
     q: 'Apa perbedaan mode Terbuka, Rahasia, dan Anonim?',

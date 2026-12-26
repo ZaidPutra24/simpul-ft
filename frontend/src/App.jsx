@@ -105,11 +105,15 @@ export default function App() {
     pathname.startsWith('/staff/') ||
     pathname.startsWith('/admin/')
 
+  const requiresAuthRoute = isWorkspaceRoute || pathname === '/lapor'
+
   useEffect(() => {
-    if (!isInitializing && isWorkspaceRoute && !isAuthenticated) {
-      navigate(`/login?redirect=${encodeURIComponent(pathname)}`)
+    if (!isInitializing && requiresAuthRoute && !isAuthenticated) {
+      const qs = searchParams.toString()
+      const fullTarget = qs ? `${pathname}?${qs}` : pathname
+      navigate(`/login?redirect=${encodeURIComponent(fullTarget)}`)
     }
-  }, [isAuthenticated, isInitializing, isWorkspaceRoute, navigate, pathname])
+  }, [isAuthenticated, isInitializing, navigate, pathname, requiresAuthRoute, searchParams])
 
   // Protected workspace pages
   if (isWorkspaceRoute) {
@@ -201,12 +205,27 @@ export default function App() {
     )
   }
 
+  if (pathname === '/login') {
+    return (
+      <LoginPage
+        onNavigate={navigate}
+        redirectTo={searchParams.get('redirect') || ''}
+      />
+    )
+  }
+
+  if (pathname === '/lapor' && (isInitializing || !isAuthenticated)) {
+    return (
+      <main className="min-h-screen bg-surface flex items-center justify-center p-6">
+        <div className="w-full max-w-[420px]">
+          <LoadingState label="Mengarahkan ke halaman masuk..." />
+        </div>
+      </main>
+    )
+  }
+
   return (
-    <SubpageLayout
-      activeRoute={pathname}
-      onNavigate={navigate}
-      footer={<Footer onNavigate={navigate} />}
-    >
+    <SubpageLayout activeRoute={pathname} onNavigate={navigate}>
       {pathname === '/lapor' && (
         <ReportPage
           onNavigate={navigate}
@@ -224,13 +243,6 @@ export default function App() {
         <InfoCenterPage
           onNavigate={navigate}
           initialCode={searchParams.get('code') || 'panduan'}
-        />
-      )}
-
-      {pathname === '/login' && (
-        <LoginPage
-          onNavigate={navigate}
-          redirectTo={searchParams.get('redirect') || ''}
         />
       )}
     </SubpageLayout>

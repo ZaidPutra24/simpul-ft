@@ -81,9 +81,9 @@ export function AspirationPage({ onNavigate }) {
 
   return (
     <main className="py-8 sm:py-10 px-5 sm:px-8 lg:px-10">
-      <div className="max-w-[960px] mx-auto space-y-8">
+      <div className="max-w-[1080px] mx-auto space-y-8">
         <div>
-          <h1 className="text-[32px] sm:text-[40px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
+          <h1 className="text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
             Sampaikan Aspirasi
           </h1>
           <p className="mt-3 text-muted leading-[1.6] max-w-[660px]">
@@ -103,8 +103,7 @@ export function AspirationPage({ onNavigate }) {
             <p className="text-[14.5px] text-muted leading-[1.65] mb-6">
               Sesuai ketentuan layanan SIMPUL FT, pengiriman aspirasi memerlukan
               akun civitas yang aktif agar tanggapan resmi fakultas dapat
-              tercatat pada akun Anda. Jika Anda ingin melapor secara anonim,
-              gunakan formulir pengaduan.
+              tercatat pada akun Anda.
             </p>
             <div className="flex flex-wrap gap-3">
               <button
@@ -113,13 +112,6 @@ export function AspirationPage({ onNavigate }) {
                 className="inline-flex items-center justify-center rounded bg-dark px-6 min-h-[46px] text-[14.5px] font-semibold text-white hover:bg-[#32353b] transition-colors"
               >
                 Masuk Akun
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('/lapor')}
-                className="inline-flex items-center justify-center rounded bg-accent px-6 min-h-[46px] text-[14.5px] font-semibold text-dark hover:bg-accent-hover transition-colors"
-              >
-                Buat Laporan Anonim
               </button>
             </div>
           </section>

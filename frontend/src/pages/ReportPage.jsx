@@ -69,7 +69,7 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
     [categories, categoryCode]
   )
 
-  const requiresLogin = identityMode !== 'ANONIM' && !isAuthenticated
+  const requiresLogin = !isAuthenticated
 
   const handleFiles = (fileList) => {
     setFileError('')
@@ -317,24 +317,48 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
 
   return (
     <main className="py-8 sm:py-10 px-5 sm:px-8 lg:px-10">
-      <div className="max-w-[1120px] mx-auto">
-        <div className="mb-8">
-          <h1 className="text-[32px] sm:text-[40px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
+      <div className="max-w-[1080px] mx-auto space-y-6">
+        <div>
+          <h1 className="text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
             Buat Laporan Pengaduan
           </h1>
-          <p className="mt-3 text-muted max-w-[680px] leading-[1.6]">
+          <p className="mt-3 text-muted leading-[1.6]">
             Sampaikan kejadian yang Anda alami atau saksikan di lingkungan
-            Fakultas Teknik UHO. Laporan dienkripsi di server dan dapat dibuat
-            secara anonim tanpa login.
+            Fakultas Teknik UHO. Laporan dienkripsi di server, dan memilih mode
+            Anonim memastikan identitas akun Anda tidak dicatat pada laporan.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-8 items-start">
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="bg-white border border-line rounded-lg p-6 sm:p-9 space-y-8"
+        <section
+          aria-labelledby="panduan-singkat-heading"
+          className="bg-white border border-line rounded-lg px-6 py-5 sm:px-9 sm:py-6 space-y-3"
+        >
+          <h2
+            id="panduan-singkat-heading"
+            className="text-[16px] font-bold text-dark"
           >
+            Panduan Singkat
+          </h2>
+
+          <ul className="space-y-2 pt-3 border-t border-line text-[13.5px] leading-[1.6] text-muted list-disc pl-5">
+            <li>Pastikan lokasi dan urutan kejadian tertulis jelas.</li>
+            <li>
+              Simpan baik-baik nomor tiket dan PIN 6 digit yang muncul setelah
+              pengiriman karena PIN hanya tampil satu kali.
+            </li>
+            <li>
+              Target respons awal: <strong className="text-dark">1 x 24 jam</strong> untuk kasus
+              sensitif, dan <strong className="text-dark">3 hari kerja</strong> untuk kategori
+              lainnya.
+            </li>
+          </ul>
+        </section>
+
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="bg-white border border-line rounded-lg p-6 sm:p-9 space-y-8"
+        >
             {/* 1. Kategori */}
             <fieldset>
               <legend className="block text-[15px] font-bold text-dark mb-1.5">
@@ -684,9 +708,7 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
 
             <div className="pt-2 border-t border-line flex flex-wrap items-center justify-between gap-4">
               <p className="text-[12.5px] text-muted max-w-[380px]">
-                Data laporan dikirim terenkripsi ke API SIMPUL FT (
-                <code className="text-[12px]">POST /api/v1/simpul/reports</code>
-                ).
+                Data laporan Anda dikirim secara aman dan terenkripsi ke SIMPUL FT.
               </p>
               <button
                 type="submit"
@@ -697,41 +719,6 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
               </button>
             </div>
           </form>
-
-          <aside className="bg-white border border-line rounded-lg p-6 space-y-5 lg:sticky lg:top-8">
-            <h2 className="text-[17px] font-bold text-dark">
-              Panduan Singkat
-            </h2>
-            <ul className="space-y-3 text-[13.5px] leading-[1.6] text-muted list-disc pl-5">
-              <li>Pastikan lokasi dan urutan kejadian tertulis jelas.</li>
-              <li>
-                Simpan baik-baik nomor tiket dan PIN 6 digit yang muncul setelah
-                pengiriman karena PIN hanya tampil satu kali.
-              </li>
-              <li>
-                Target respons awal: <strong>1 x 24 jam</strong> untuk kasus
-                sensitif, dan <strong>3 hari kerja</strong> untuk kategori
-                lainnya.
-              </li>
-            </ul>
-            <div className="pt-4 border-t border-line space-y-2.5">
-              <button
-                type="button"
-                onClick={() => onNavigate('/informasi')}
-                className="block text-[14px] font-semibold text-accent-ink hover:underline"
-              >
-                Baca Hak Korban & Prosedur
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('/aspirasi')}
-                className="block text-[14px] font-semibold text-dark hover:underline"
-              >
-                Buka Form Aspirasi Non-Pengaduan
-              </button>
-            </div>
-          </aside>
-        </div>
       </div>
     </main>
   )
