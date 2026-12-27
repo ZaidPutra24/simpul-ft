@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: simpul-ft-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && python -m app.db.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT --no-access-log
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: APP_ENV
+        value: production
+      - key: APP_NAME
+        value: SIMPUL FT
+      - key: API_V1_PREFIX
+        value: /api/v1
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: ENCRYPTION_KEYS
+        sync: false
+      - key: ENCRYPTION_ACTIVE_KEY_ID
+        value: prod-v1
+      - key: AUTH_REFRESH_TRANSPORT
+        value: cookie
+      - key: AUTH_COOKIE_SAMESITE
+        value: lax
+      - key: AUTH_COOKIE_SECURE
+        value: "true"

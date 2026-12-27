@@ -5,6 +5,7 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 from app.core.config import settings
 from app.db.base import Base
+from app.db.session import build_database_connect_args
 from app.modules.audit.models import AuditLog
 from app.modules.auth.models import (
     AuthLoginThrottle,
@@ -98,6 +99,7 @@ def run_migrations_online() -> None:
         {"sqlalchemy.url": settings.database_url},
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=build_database_connect_args(),
     )
     with connectable.connect() as connection:
         context.configure(

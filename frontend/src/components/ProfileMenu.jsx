@@ -4,7 +4,7 @@ import { ROLE_LABELS, getDefaultRouteForRoles } from '../lib/constants'
 import { ChangePasswordDialog } from './ChangePasswordDialog'
 import { Icon } from './Icon'
 
-export function ProfileMenu({ onNavigate, variant = 'light' }) {
+export function ProfileMenu({ onNavigate, variant = 'light', showBadge = true }) {
   const { user, roles, unreadCount, logout } = useAuth()
   const [open, setOpen] = useState(false)
   const [passwordModalOpen, setPasswordModalOpen] = useState(false)
@@ -57,7 +57,7 @@ export function ProfileMenu({ onNavigate, variant = 'light' }) {
         className={`relative inline-flex items-center justify-center w-[42px] h-[42px] rounded border transition-colors ${triggerTone}`}
       >
         <Icon name="user" className="!w-[19px] !h-[19px]" />
-        {unreadCount > 0 && variant === 'hero' && (
+        {showBadge && unreadCount > 0 && variant === 'hero' && (
           <span
             aria-label={`${unreadCount} notifikasi belum dibaca`}
             className="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-accent text-dark text-[11px] font-bold leading-none ring-2 ring-dark"

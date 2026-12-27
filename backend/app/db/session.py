@@ -1,3 +1,4 @@
+import ssl
 from collections.abc import Generator
 
 from sqlalchemy import create_engine, event
@@ -5,7 +6,19 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+
+def build_database_connect_args() -> dict[str, object]:
+    if not settings.database_ssl:
+        return {}
+    context = ssl.create_default_context()
+    return {"ssl": context}
+
+
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    connect_args=build_database_connect_args(),
+)
 
 
 @event.listens_for(engine, "connect")

@@ -369,7 +369,7 @@ export function SubpageLayout({ activeRoute, onNavigate, children }) {
         {isAuthenticated ? (
           <div className="flex items-center gap-2 shrink-0">
             <NotificationBell onNavigate={go} variant="dark" />
-            <ProfileMenu onNavigate={go} variant="hero" />
+            <ProfileMenu onNavigate={go} variant="hero" showBadge={false} />
           </div>
         ) : (
           <button

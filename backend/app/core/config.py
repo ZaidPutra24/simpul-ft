@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     app_name: str = "SIMPUL FT"
     api_v1_prefix: str = "/api/v1"
     database_url: str
+    database_ssl: bool = False
     test_database_url: str | None = None
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     encryption_keys: dict[str, str] = Field(default_factory=dict)
