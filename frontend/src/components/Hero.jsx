@@ -7,11 +7,10 @@ import { Icon } from './Icon'
 export function Hero({ onNavigate, ticketInputRef }) {
   const { saveTrackSession } = useAuth()
   const [activeSlide, setActiveSlide] = useState(0)
-  const [paused, setPaused] = useState(() =>
+  const prefersReducedMotion =
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false
-  )
   const [ticketNo, setTicketNo] = useState('')
   const [accessPin, setAccessPin] = useState('')
   const [isTracking, setIsTracking] = useState(false)
@@ -27,12 +26,12 @@ export function Hero({ onNavigate, ticketInputRef }) {
 
   const startTimer = useCallback(() => {
     clearTimer()
-    if (!paused && HERO_SLIDES.length > 1) {
+    if (!prefersReducedMotion && HERO_SLIDES.length > 1) {
       timerRef.current = setInterval(() => {
         setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)
       }, 5000)
     }
-  }, [clearTimer, paused])
+  }, [clearTimer, prefersReducedMotion])
 
   useEffect(() => {
     startTimer()
@@ -231,15 +230,6 @@ export function Hero({ onNavigate, ticketInputRef }) {
             role="group"
             aria-label="Navigasi foto fakultas"
           >
-            <button
-              type="button"
-              onClick={() => setPaused((prev) => !prev)}
-              aria-pressed={paused}
-              aria-label={paused ? 'Putar pergantian foto' : 'Jeda pergantian foto'}
-              className="h-[44px] px-3 rounded bg-dark/70 border border-white/25 text-white text-[12.5px] font-semibold transition-colors hover:bg-dark/90 hover:border-white/45"
-            >
-              {paused ? 'Putar' : 'Jeda'}
-            </button>
             <button
               type="button"
               className="hero-prev hidden sm:grid w-[44px] h-[44px] rounded bg-dark/70 border border-white/25 text-white place-items-center transition-colors hover:bg-dark/90 hover:border-white/45"

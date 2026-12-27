@@ -11,6 +11,13 @@ const MAX_FILES = 5
 const MAX_BYTES = 20 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
+const CONTACT_CHANNELS = [
+  { value: 'jalur aman aplikasi', label: 'Jalur Aman Aplikasi (lewat Lacak Tiket)' },
+  { value: 'WhatsApp', label: 'WhatsApp', inputLabel: 'Nomor WhatsApp', inputType: 'tel', placeholder: 'Contoh: 081234567890' },
+  { value: 'Email', label: 'Email', inputLabel: 'Alamat Email', inputType: 'email', placeholder: 'Contoh: nama@email.com' },
+  { value: 'Telepon', label: 'Telepon', inputLabel: 'Nomor Telepon', inputType: 'tel', placeholder: 'Contoh: 081234567890' },
+]
+
 export function ReportPage({ onNavigate, initialCategory = '' }) {
   const { isAuthenticated, user, saveTrackSession } = useAuth()
   const [categories, setCategories] = useState(FALLBACK_CATEGORIES)
@@ -20,7 +27,8 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
   const [incidentAt, setIncidentAt] = useState(() => toLocalDateTimeInputValue())
   const [location, setLocation] = useState('')
   const [relatedParty, setRelatedParty] = useState('')
-  const [contactPref, setContactPref] = useState('jalur aman aplikasi')
+  const [contactChannel, setContactChannel] = useState('jalur aman aplikasi')
+  const [contactValue, setContactValue] = useState('')
   const [description, setDescription] = useState('')
   const [files, setFiles] = useState([])
   const [fileError, setFileError] = useState('')
@@ -101,6 +109,15 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
     setFileError('')
   }
 
+  const selectedChannel = useMemo(
+    () => CONTACT_CHANNELS.find((c) => c.value === contactChannel) || CONTACT_CHANNELS[0],
+    [contactChannel]
+  )
+  const composedContactPref =
+    contactChannel === 'jalur aman aplikasi'
+      ? 'jalur aman aplikasi'
+      : `${contactChannel}: ${contactValue.trim()}`
+
   const validate = () => {
     const nextErrors = {}
     if (!categoryCode) nextErrors.categoryCode = 'Pilih salah satu kategori laporan.'
@@ -118,8 +135,18 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
         nextErrors.incidentAt = 'Waktu kejadian tidak boleh di masa depan.'
       }
     }
-    if (!contactPref.trim()) {
-      nextErrors.contactPref = 'Isi preferensi cara komunikasi (mis. email atau jalur aman aplikasi).'
+    if (contactChannel !== 'jalur aman aplikasi') {
+      const val = contactValue.trim()
+      if (!val) {
+        nextErrors.contactPref = `Masukkan ${selectedChannel.inputLabel.toLowerCase()} yang dapat dihubungi.`
+      } else if (contactChannel === 'Email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        nextErrors.contactPref = 'Format alamat email tidak valid.'
+      } else if (
+        (contactChannel === 'WhatsApp' || contactChannel === 'Telepon') &&
+        !/^[+\d\s\-()]{8,20}$/.test(val)
+      ) {
+        nextErrors.contactPref = 'Masukkan nomor telepon/WhatsApp yang valid (8 hingga 20 karakter).'
+      }
     }
     if (description.trim().length < 10) {
       nextErrors.description = 'Jelaskan kronologi kejadian secara ringkas dan jelas (minimal 10 karakter).'
@@ -142,7 +169,7 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
       formData.append('location', location.trim())
       formData.append('incident_at', toIsoUtc(incidentAt))
       formData.append('related_party', relatedParty.trim())
-      formData.append('contact_pref', contactPref.trim())
+      formData.append('contact_pref', composedContactPref)
       formData.append('urgency', urgency)
       for (const file of files) {
         formData.append('evidence', file)
@@ -210,7 +237,8 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
     setIncidentAt(toLocalDateTimeInputValue())
     setLocation('')
     setRelatedParty('')
-    setContactPref('jalur aman aplikasi')
+    setContactChannel('jalur aman aplikasi')
+    setContactValue('')
     setDescription('')
     setFiles([])
     setFileError('')
@@ -316,8 +344,8 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
   }
 
   return (
-    <main className="py-8 sm:py-10 px-5 sm:px-8 lg:px-10">
-      <div className="max-w-[1080px] mx-auto space-y-6">
+    <main className="py-8 sm:py-10 px-5 sm:px-8">
+      <div className="max-w-[1360px] mx-auto space-y-6">
         <div>
           <h1 className="text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
             Buat Laporan Pengaduan
@@ -619,24 +647,60 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
                   Preferensi Komunikasi Aman{' '}
                   <span className="text-[#b42318]">*</span>
                 </label>
-                <input
+                <select
                   id="report-contact"
-                  type="text"
-                  value={contactPref}
+                  value={contactChannel}
                   onChange={(e) => {
-                    setContactPref(e.target.value)
+                    setContactChannel(e.target.value)
+                    setContactValue('')
                     setErrors((prev) => ({ ...prev, contactPref: undefined }))
                   }}
-                  placeholder="Contoh: email, telepon, atau jalur aman aplikasi"
+                  className="w-full h-[46px] px-3.5 rounded border border-line bg-white text-[14px] text-dark focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+                >
+                  {CONTACT_CHANNELS.map((ch) => (
+                    <option key={ch.value} value={ch.value}>
+                      {ch.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {contactChannel !== 'jalur aman aplikasi' && (
+              <div className="space-y-2">
+                <label
+                  htmlFor="report-contact-value"
+                  className="block text-[14px] font-bold text-dark"
+                >
+                  {selectedChannel.inputLabel}{' '}
+                  <span className="text-[#b42318]">*</span>
+                </label>
+                <input
+                  id="report-contact-value"
+                  type={selectedChannel.inputType}
+                  value={contactValue}
+                  onChange={(e) => {
+                    setContactValue(e.target.value)
+                    setErrors((prev) => ({ ...prev, contactPref: undefined }))
+                  }}
+                  placeholder={selectedChannel.placeholder}
                   className="w-full h-[46px] px-3.5 rounded border border-line text-[14px] text-dark placeholder:text-[#767c87] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
                 />
                 {errors.contactPref && (
-                  <p className="mt-1.5 text-[13px] font-medium text-[#b42318]">
+                  <p className="text-[13px] font-medium text-[#b42318]">
                     {errors.contactPref}
                   </p>
                 )}
+                {identityMode !== 'TERBUKA' && (
+                  <p className="text-[12.5px] leading-[1.5] text-[#755000] bg-[#fff8e1] border border-[#f2d070] rounded px-3.5 py-2.5">
+                    Catatan privasi: mode <strong>{identityMode}</strong> tetap
+                    mencantumkan informasi kontak ini kepada petugas yang
+                    berwenang menangani laporan. Jika tidak ingin identitas
+                    pribadi terlihat, pilih <strong>Jalur Aman Aplikasi</strong>.
+                  </p>
+                )}
               </div>
-            </div>
+            )}
 
             {/* 5. Bukti Pendukung */}
             <div>

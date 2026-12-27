@@ -39,8 +39,8 @@ export function InfoCenterPage({ onNavigate, initialCode = 'panduan' }) {
   const activePage = pages.find((p) => p.code === activeCode) || pages[0] || null
 
   return (
-    <main className="py-8 sm:py-10 px-5 sm:px-8 lg:px-10">
-      <div className="max-w-[1080px] mx-auto">
+    <main className="py-8 sm:py-10 px-5 sm:px-8">
+      <div className="max-w-[1360px] mx-auto">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">

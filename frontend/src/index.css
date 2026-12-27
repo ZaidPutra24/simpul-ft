@@ -16,6 +16,9 @@
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
   a[href],
   button,
   summary,
