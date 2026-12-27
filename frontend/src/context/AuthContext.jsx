@@ -11,6 +11,8 @@ import {
 } from '../lib/api'
 
 const AuthContext = createContext(null)
+const REMEMBER_KEY = 'simpul_remember_choice'
+const SESSION_ALIVE_KEY = 'simpul_session_alive'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -62,6 +64,17 @@ export function AuthProvider({ children }) {
         return
       }
       try {
+        const rememberChoice = window.localStorage.getItem(REMEMBER_KEY)
+        const sessionAlive = window.sessionStorage.getItem(SESSION_ALIVE_KEY) === '1'
+        if (rememberChoice === '0' && !sessionAlive) {
+          await logoutApi()
+          if (!cancelled) clearAuth()
+          return
+        }
+      } catch {
+        // Ignore storage read errors
+      }
+      try {
         await refreshAccessToken()
         if (!cancelled) await hydrateUser()
       } catch {
@@ -78,8 +91,18 @@ export function AuthProvider({ children }) {
   }, [clearAuth, hydrateUser])
 
   const login = useCallback(
-    async (identifier, password) => {
+    async (identifier, password, { remember = true } = {}) => {
       await loginApi(identifier, password)
+      try {
+        window.localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0')
+        if (remember) {
+          window.sessionStorage.removeItem(SESSION_ALIVE_KEY)
+        } else {
+          window.sessionStorage.setItem(SESSION_ALIVE_KEY, '1')
+        }
+      } catch {
+        // Ignore storage write errors
+      }
       return hydrateUser()
     },
     [hydrateUser]
@@ -89,6 +112,12 @@ export function AuthProvider({ children }) {
     try {
       await logoutApi()
     } finally {
+      try {
+        window.localStorage.removeItem(REMEMBER_KEY)
+        window.sessionStorage.removeItem(SESSION_ALIVE_KEY)
+      } catch {
+        // Ignore storage errors
+      }
       clearAuth()
     }
   }, [clearAuth])

@@ -3,6 +3,7 @@ import { CategorySection } from './components/CategorySection'
 import { FaqSection } from './components/FaqSection'
 import { FlowSection } from './components/FlowSection'
 import { Footer } from './components/Footer'
+import { GuideDialog } from './components/GuideDialog'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { InfoDialog } from './components/InfoDialog'
@@ -72,6 +73,7 @@ export default function App() {
   const { isAuthenticated, isInitializing, roles } = useAuth()
   const [loc, setLoc] = useState(parseHashLocation)
   const [selectedCategory, setSelectedCategory] = useState(null)
+  const [guideOpen, setGuideOpen] = useState(false)
   const ticketInputRef = useRef(null)
 
   useEffect(() => {
@@ -188,19 +190,20 @@ export default function App() {
   if (pathname === '/') {
     return (
       <>
-        <Header onNavigate={navigate} />
+        <Header onNavigate={navigate} onOpenGuide={() => setGuideOpen(true)} />
         <main>
           <Hero onNavigate={navigate} ticketInputRef={ticketInputRef} />
           <CategorySection onSelectCategory={setSelectedCategory} />
           <FlowSection />
           <FaqSection />
         </main>
-        <Footer onNavigate={navigate} />
+        <Footer onNavigate={navigate} onOpenGuide={() => setGuideOpen(true)} />
         <InfoDialog
           category={selectedCategory}
           onClose={() => setSelectedCategory(null)}
           onStartReport={handleStartCategoryReport}
         />
+        <GuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
       </>
     )
   }
@@ -224,6 +227,12 @@ export default function App() {
     )
   }
 
+  const isKnownSubpage =
+    pathname === '/lapor' ||
+    isTrackRoute ||
+    pathname === '/aspirasi' ||
+    pathname === '/informasi'
+
   return (
     <SubpageLayout activeRoute={pathname} onNavigate={navigate}>
       {pathname === '/lapor' && (
@@ -244,6 +253,26 @@ export default function App() {
           onNavigate={navigate}
           initialCode={searchParams.get('code') || 'panduan'}
         />
+      )}
+
+      {!isKnownSubpage && (
+        <main className="py-12 px-4 sm:px-8">
+          <div className="max-w-[680px] mx-auto">
+            <EmptyState
+              title="Halaman tidak ditemukan"
+              description="Tautan yang Anda buka tidak tersedia pada layanan SIMPUL FT."
+              action={
+                <button
+                  type="button"
+                  onClick={() => navigate(isAuthenticated ? getDefaultRouteForRoles(roles) : '/')}
+                  className="inline-flex items-center justify-center rounded bg-accent px-5 min-h-[44px] text-[14px] font-semibold text-dark hover:bg-accent-hover transition-colors"
+                >
+                  {isAuthenticated ? 'Kembali ke Dashboard' : 'Kembali ke Beranda'}
+                </button>
+              }
+            />
+          </div>
+        </main>
       )}
     </SubpageLayout>
   )

@@ -80,10 +80,10 @@ export function AspirationPage({ onNavigate }) {
   }
 
   return (
-    <main className="py-8 sm:py-10 px-5 sm:px-8">
-      <div className="max-w-[1360px] mx-auto space-y-8">
+    <main className="py-6 sm:py-10 px-4 sm:px-8">
+      <div className="max-w-[1360px] mx-auto space-y-6 sm:space-y-8">
         <div>
-          <h1 className="text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
+          <h1 className="text-[24px] sm:text-[34px] lg:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.15]">
             Sampaikan Aspirasi
           </h1>
           <p className="mt-3 text-muted leading-[1.6] max-w-[660px]">
@@ -96,7 +96,7 @@ export function AspirationPage({ onNavigate }) {
         {isInitializing ? (
           <LoadingState label="Memeriksa sesi akun..." />
         ) : !isAuthenticated ? (
-          <section className="bg-white border border-line rounded-lg p-7 sm:p-9 max-w-[640px]">
+          <section className="bg-white border border-line rounded-lg p-5 sm:p-9 max-w-[640px]">
             <h2 className="text-[20px] font-bold text-dark mb-2">
               Masuk untuk Menyampaikan Aspirasi
             </h2>
@@ -120,7 +120,7 @@ export function AspirationPage({ onNavigate }) {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="bg-white border border-line rounded-lg p-6 sm:p-8 space-y-5"
+              className="bg-white border border-line rounded-lg p-4 sm:p-8 space-y-5"
             >
               <div>
                 <h2 className="text-[19px] font-bold text-dark">

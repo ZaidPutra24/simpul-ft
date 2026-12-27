@@ -553,7 +553,7 @@ body:has(dialog[open]) {
     height: 58px;
   }
   header.scrolled .bar {
-    height: 70px;
+    height: 58px;
   }
   .category {
     padding: 16px 14px;
@@ -606,7 +606,11 @@ body:has(dialog[open]) {
     grid-template-columns: repeat(2, 1fr);
   }
   dialog {
-    padding: 32px;
+    padding: 20px;
+    width: calc(100% - 24px);
+    max-width: 540px;
+    max-height: 85vh;
+    overflow-y: auto;
   }
   .hero .photo {
     object-position: 48% center;

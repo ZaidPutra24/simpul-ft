@@ -9,6 +9,16 @@ import {
 } from '../lib/api'
 import { ALL_ROLES, ROLE_LABELS } from '../lib/constants'
 
+const STUDY_PROGRAMS = [
+  { code: 'TI', name: 'Teknik Informatika' },
+  { code: 'TS', name: 'Teknik Sipil' },
+  { code: 'TL', name: 'Teknik Lingkungan dan Rekayasa Infrastruktur' },
+  { code: 'TA', name: 'Teknik Arsitektur' },
+  { code: 'TE', name: 'Teknik Elektro' },
+  { code: 'TM', name: 'Teknik Mesin' },
+  { code: 'TK', name: 'Teknik Kelautan' },
+]
+
 export function UsersAdminPage({ onNavigate }) {
   const [users, setUsers] = useState([])
   const [search, setSearch] = useState('')
@@ -270,16 +280,21 @@ export function UsersAdminPage({ onNavigate }) {
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="cu-prodi" className="block text-[13.5px] font-bold text-dark mb-1">
-                Kode Program Studi (opsional)
+                Program Studi (opsional)
               </label>
-              <input
+              <select
                 id="cu-prodi"
-                type="text"
                 value={prodiCode}
                 onChange={(e) => setProdiCode(e.target.value)}
-                placeholder="Contoh: TI, TE, TS"
-                className="w-full h-[44px] px-3 rounded border border-line text-[14px]"
-              />
+                className="w-full h-[44px] px-3 rounded border border-line bg-white text-[14px] text-dark"
+              >
+                <option value="">Tidak dipilih (opsional)</option>
+                {STUDY_PROGRAMS.map((p) => (
+                  <option key={p.code} value={p.code}>
+                    {p.code} - {p.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -365,15 +380,24 @@ export function UsersAdminPage({ onNavigate }) {
             </div>
             <div>
               <label htmlFor="eu-prodi" className="block text-[13.5px] font-bold text-dark mb-1">
-                Kode Prodi
+                Program Studi (opsional)
               </label>
-              <input
+              <select
                 id="eu-prodi"
-                type="text"
                 value={editProdi}
                 onChange={(e) => setEditProdi(e.target.value)}
-                className="w-full h-[44px] px-3 rounded border border-line text-[14px]"
-              />
+                className="w-full h-[44px] px-3 rounded border border-line bg-white text-[14px] text-dark"
+              >
+                <option value="">Tidak dipilih (opsional)</option>
+                {editProdi && !STUDY_PROGRAMS.some((p) => p.code === editProdi) && (
+                  <option value={editProdi}>{editProdi}</option>
+                )}
+                {STUDY_PROGRAMS.map((p) => (
+                  <option key={p.code} value={p.code}>
+                    {p.code} - {p.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="flex items-end pb-2">
               <label className="inline-flex items-center gap-2.5 text-[14px] font-semibold text-dark">

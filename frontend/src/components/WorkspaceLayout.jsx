@@ -3,11 +3,11 @@ import { SubpageLayout } from './SubpageLayout'
 export function WorkspaceLayout({ activeRoute, onNavigate, title, subtitle, actions, children }) {
   return (
     <SubpageLayout activeRoute={activeRoute} onNavigate={onNavigate}>
-      <main className="py-8 sm:py-10 px-5 sm:px-8">
+      <main className="py-6 sm:py-10 px-4 sm:px-8">
         <div className="max-w-[1360px] mx-auto">
-          <div className="flex flex-wrap items-start justify-between gap-4 pb-6 mb-7 border-b border-line">
-            <div>
-              <h1 className="text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
+          <div className="flex flex-wrap items-start justify-between gap-4 pb-5 mb-6 border-b border-line">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[24px] sm:text-[34px] lg:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.15] break-words">
                 {title}
               </h1>
               {subtitle && (

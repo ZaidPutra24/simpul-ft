@@ -49,6 +49,7 @@ from app.modules.simpul.schema import (
     ReportStaffDetailRead,
     ReportSummaryRead,
     ReportTrackRead,
+    StaffOfficerRead,
     StatusUpdateRequest,
     TimelineItemRead,
 )
@@ -890,27 +891,34 @@ class ReportService:
             offset=offset,
             limit=limit,
         )
-        return [
-            ReportQueueItemRead(
-                id=report.id,
-                ticket_no=report.ticket_no,
-                category_code=report.category.code,
-                category_name=report.category.name,
-                is_sensitive=report.category.is_sensitive,
-                identity_mode=report.identity_mode,
-                status=report.status,
-                urgency=report.urgency,
-                incident_at=report.incident_at,
-                created_at=report.created_at,
-                updated_at=report.updated_at,
-                assigned_officer_id=(
-                    self.repository.get_active_assignment(report.id).officer_id
-                    if self.repository.get_active_assignment(report.id)
-                    else None
-                ),
+        user_repo = UserRepository(self.session)
+        items: list[ReportQueueItemRead] = []
+        for report in reports:
+            active_assignment = self.repository.get_active_assignment(report.id)
+            reporter_name: str | None = None
+            if report.identity_mode == IdentityMode.TERBUKA and report.reporter_id is not None:
+                reporter_user = user_repo.get_by_id(report.reporter_id)
+                if reporter_user is not None:
+                    reporter_name = reporter_user.name
+            items.append(
+                ReportQueueItemRead(
+                    id=report.id,
+                    ticket_no=report.ticket_no,
+                    category_code=report.category.code,
+                    category_name=report.category.name,
+                    is_sensitive=report.category.is_sensitive,
+                    identity_mode=report.identity_mode,
+                    status=report.status,
+                    urgency=report.urgency,
+                    incident_at=report.incident_at,
+                    created_at=report.created_at,
+                    updated_at=report.updated_at,
+                    assigned_officer_id=active_assignment.officer_id if active_assignment else None,
+                    reporter_name=reporter_name,
+                    location=report.location,
+                )
             )
-            for report in reports
-        ]
+        return items
 
     def get_staff_report_detail(self, report_id: UUID, *, user: User) -> ReportStaffDetailRead:
         report = self.repository.get_report_by_id(report_id)
@@ -945,6 +953,10 @@ class ReportService:
 
         self.session.commit()
         active_assignment = self.repository.get_active_assignment(report.id)
+        timeline, messages = self._staff_timeline_and_messages(report.id, user.id)
+        reporter_user = (
+            UserRepository(self.session).get_by_id(reporter_id) if reporter_id is not None else None
+        )
         return ReportStaffDetailRead(
             ticket_no=report.ticket_no,
             category_code=report.category.code,
@@ -963,9 +975,12 @@ class ReportService:
             first_response_at=report.first_response_at,
             closed_at=report.closed_at,
             reporter_id=reporter_id,
+            reporter_name=reporter_user.name if reporter_user is not None else None,
             reported_user_id=report.reported_user_id,
             assigned_officer_id=active_assignment.officer_id if active_assignment else None,
             evidence_file_ids=self._attachment_ids(report),
+            timeline=timeline,
+            messages=messages,
         )
 
     def update_status(
@@ -1088,6 +1103,67 @@ class ReportService:
         assert report is not None
         return self._staff_detail_from_report(report, user, roles)
 
+    def _staff_timeline_and_messages(
+        self, report_id: UUID, user_id: UUID
+    ) -> tuple[list[TimelineItemRead], list[ReportMessageRead]]:
+        history = self.repository.list_status_history(report_id)
+        messages = self.repository.list_messages(report_id, include_internal=True)
+        timeline = [
+            TimelineItemRead(
+                kind="status",
+                at=item.created_at,
+                status=item.to_status,
+                from_status=item.from_status,
+                to_status=item.to_status,
+            )
+            for item in history
+        ]
+        serialized_messages = [
+            ReportMessageRead(
+                id=message.id,
+                sender_type=message.sender_type,
+                body=message.body,
+                created_at=message.created_at,
+                is_self=message.sender_id == user_id,
+            )
+            for message in messages
+        ]
+        return timeline, serialized_messages
+
+    def list_officers(self, *, user: User) -> list[StaffOfficerRead]:
+        roles = self._staff_roles(user)
+        if not roles.intersection(
+            {
+                RoleCode.ADMIN_SIMPUL.value,
+                RoleCode.SATGAS_PPKPT.value,
+                RoleCode.SUPER_ADMIN.value,
+            }
+        ):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Akses ditolak.")
+        officer_role_codes = {
+            RoleCode.PETUGAS_SIMPUL.value,
+            RoleCode.SATGAS_PPKPT.value,
+            RoleCode.ADMIN_SIMPUL.value,
+            RoleCode.SUPER_ADMIN.value,
+        }
+        users = UserRepository(self.session).list(offset=0, limit=500)
+        result: list[StaffOfficerRead] = []
+        for candidate in users:
+            if not candidate.is_active:
+                continue
+            role_codes = sorted(current_user_roles(candidate, self.session))
+            if not set(role_codes).intersection(officer_role_codes):
+                continue
+            result.append(
+                StaffOfficerRead(
+                    id=candidate.id,
+                    name=candidate.name,
+                    nim_nip=candidate.nim_nip,
+                    role_codes=role_codes,
+                )
+            )
+        return result
+
     def _staff_detail_from_report(
         self, report: Report, user: User, roles: set[str]
     ) -> ReportStaffDetailRead:
@@ -1100,6 +1176,10 @@ class ReportService:
             if not (is_assigned or is_privileged):
                 reporter_id = None
         active_assignment = self.repository.get_active_assignment(report.id)
+        timeline, messages = self._staff_timeline_and_messages(report.id, user.id)
+        reporter_user = (
+            UserRepository(self.session).get_by_id(reporter_id) if reporter_id is not None else None
+        )
         return ReportStaffDetailRead(
             ticket_no=report.ticket_no,
             category_code=report.category.code,
@@ -1118,9 +1198,12 @@ class ReportService:
             first_response_at=report.first_response_at,
             closed_at=report.closed_at,
             reporter_id=reporter_id,
+            reporter_name=reporter_user.name if reporter_user is not None else None,
             reported_user_id=report.reported_user_id,
             assigned_officer_id=active_assignment.officer_id if active_assignment else None,
             evidence_file_ids=self._attachment_ids(report),
+            timeline=timeline,
+            messages=messages,
         )
 
     def change_report_category(

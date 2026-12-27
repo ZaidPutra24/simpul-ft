@@ -22,15 +22,17 @@ export function InfoCenterPage({ onNavigate, initialCode = 'panduan' }) {
         (a, b) => TAB_ORDER.indexOf(a.code) - TAB_ORDER.indexOf(b.code)
       )
       setPages(sorted)
-      if (sorted.length > 0 && !sorted.some((p) => p.code === activeCode)) {
-        setActiveCode(sorted[0].code)
-      }
+      setActiveCode((prev) =>
+        sorted.length > 0 && !sorted.some((p) => p.code === prev)
+          ? sorted[0].code
+          : prev
+      )
     } catch (err) {
       setError(err)
     } finally {
       setLoading(false)
     }
-  }, [activeCode])
+  }, [])
 
   useEffect(() => {
     load()
@@ -39,11 +41,11 @@ export function InfoCenterPage({ onNavigate, initialCode = 'panduan' }) {
   const activePage = pages.find((p) => p.code === activeCode) || pages[0] || null
 
   return (
-    <main className="py-8 sm:py-10 px-5 sm:px-8">
+    <main className="py-6 sm:py-10 px-4 sm:px-8">
       <div className="max-w-[1360px] mx-auto">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-6 sm:mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
+            <h1 className="text-[24px] sm:text-[34px] lg:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.15]">
               Panduan, Hak Korban, dan Prosedur
             </h1>
             <p className="mt-2.5 text-muted max-w-[660px] leading-[1.6]">
@@ -93,7 +95,7 @@ export function InfoCenterPage({ onNavigate, initialCode = 'panduan' }) {
                     onClick={() => setActiveCode(page.code)}
                     className={`min-h-[44px] px-3.5 py-2.5 rounded text-left text-[14px] font-semibold whitespace-nowrap lg:whitespace-normal transition-colors ${
                       isSelected
-                        ? 'bg-[#fff8e1] text-dark border-l-[3px] border-accent'
+                        ? 'bg-[#fff8e1] text-dark'
                         : 'text-dark/80 hover:bg-surface hover:text-dark'
                     }`}
                   >
@@ -106,12 +108,9 @@ export function InfoCenterPage({ onNavigate, initialCode = 'panduan' }) {
             {activePage && (
               <article
                 role="tabpanel"
-                className="bg-white border border-line rounded-lg p-6 sm:p-9"
+                className="bg-white border border-line rounded-lg p-4 sm:p-9"
               >
                 <div className="pb-5 mb-6 border-b border-line">
-                  <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-accent-ink mb-1.5">
-                    {CONTENT_CODE_LABELS[activePage.code] || activePage.code}
-                  </p>
                   <h2 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-dark leading-[1.2]">
                     {activePage.title}
                   </h2>

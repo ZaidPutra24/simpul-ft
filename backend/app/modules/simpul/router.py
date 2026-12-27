@@ -58,6 +58,7 @@ from app.modules.simpul.schema import (
     ReportStaffDetailRead,
     ReportSummaryRead,
     ReportTrackRead,
+    StaffOfficerRead,
     StatusUpdateRequest,
     TrackRequest,
 )
@@ -311,6 +312,19 @@ def download_evidence(
             "Cache-Control": "no-store",
         },
     )
+
+
+@router.get(
+    "/staff/officers",
+    response_model=list[StaffOfficerRead],
+    summary="Daftar petugas aktif untuk penugasan laporan",
+    tags=["SIMPUL Staff"],
+)
+def list_staff_officers(
+    user: User = Depends(get_current_user),
+    session=Depends(get_db),
+) -> list[StaffOfficerRead]:
+    return ReportService(session).list_officers(user=user)
 
 
 @router.get(

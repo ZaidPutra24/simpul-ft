@@ -246,6 +246,16 @@ export async function logoutApi() {
 
 export const getMeApi = () => apiRequest('/auth/me', { auth: 'required' })
 
+export const changePasswordApi = (currentPassword, newPassword) =>
+  apiRequest('/auth/change-password', {
+    method: 'POST',
+    body: {
+      current_password: currentPassword,
+      new_password: newPassword,
+    },
+    auth: 'required',
+  })
+
 // --- Public Categories & Content ---
 export const listReportCategories = () =>
   apiRequest('/simpul/report-categories', { auth: 'none', skipRefresh: true })
@@ -396,6 +406,8 @@ export const respondAspirationApi = (aspirationId, payload) =>
   })
 
 // --- Staff Reports ---
+export const listStaffOfficersApi = () => apiRequest('/simpul/staff/officers')
+
 export const listStaffReportsApi = (params = {}) =>
   apiRequest(`/simpul/staff/reports${buildQuery(params)}`)
 

@@ -3,9 +3,10 @@ import { useAuth } from '../context/AuthContext'
 import { NAV_LINKS } from '../data/simpulData'
 import { getDefaultRouteForRoles } from '../lib/constants'
 import { Icon } from './Icon'
+import { ProfileMenu } from './ProfileMenu'
 
-export function Header({ onNavigate }) {
-  const { isAuthenticated, roles, unreadCount } = useAuth()
+export function Header({ onNavigate, onOpenGuide }) {
+  const { isAuthenticated, user, roles } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeId, setActiveId] = useState('beranda')
@@ -96,7 +97,8 @@ export function Header({ onNavigate }) {
             type="button"
             onClick={() => {
               setMenuOpen(false)
-              onNavigate('/informasi')
+              if (onOpenGuide) onOpenGuide()
+              else onNavigate('/informasi')
             }}
             className="md:hidden block w-full text-left py-2.5 text-[15px] font-medium"
           >
@@ -110,38 +112,32 @@ export function Header({ onNavigate }) {
             }}
             className="sm:hidden block w-full text-left py-2.5 text-[15px] font-semibold text-accent"
           >
-            {isAuthenticated ? 'Buka Ruang Kerja' : 'Masuk Akun'}
+            {isAuthenticated ? `Akun: ${user?.name || 'Dashboard'}` : 'Masuk Akun'}
           </button>
         </nav>
 
         <div className="flex items-center gap-3 sm:gap-5 ml-auto md:ml-0">
           <button
             type="button"
-            className="guide inline-flex items-center gap-2 text-[14px] sm:text-[15px] font-semibold min-h-[44px] py-2 hover:underline underline-offset-[5px]"
-            onClick={() => onNavigate('/informasi')}
+            className="guide hidden sm:inline-flex items-center gap-2 text-[14px] sm:text-[15px] font-semibold min-h-[44px] py-2 hover:underline underline-offset-[5px]"
+            onClick={() => {
+              if (onOpenGuide) onOpenGuide()
+              else onNavigate('/informasi')
+            }}
           >
             <Icon name="book" className="hidden sm:inline-block" />
             Panduan
           </button>
 
           {isAuthenticated ? (
-            <button
-              type="button"
-              onClick={() => onNavigate(portalTarget)}
-              className="hidden sm:inline-flex items-center justify-center gap-2 rounded bg-accent px-4 min-h-[44px] text-[13.5px] font-semibold text-dark hover:bg-accent-hover transition-colors"
-            >
-              <span>Ruang Kerja</span>
-              {unreadCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-dark text-white text-[11px] font-bold">
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              )}
-            </button>
+            <div className="flex items-center">
+              <ProfileMenu onNavigate={onNavigate} variant={scrolled ? 'light' : 'hero'} />
+            </div>
           ) : (
             <button
               type="button"
               onClick={() => onNavigate('/login')}
-              className="hidden sm:inline-flex items-center justify-center rounded border border-current/45 px-4 min-h-[44px] text-[13.5px] font-semibold hover:bg-accent hover:border-accent hover:text-dark transition-colors"
+              className="inline-flex items-center justify-center rounded border border-current/45 px-3.5 sm:px-4 min-h-[40px] sm:min-h-[44px] text-[13px] sm:text-[13.5px] font-semibold hover:bg-accent hover:border-accent hover:text-dark transition-colors"
             >
               Masuk
             </button>

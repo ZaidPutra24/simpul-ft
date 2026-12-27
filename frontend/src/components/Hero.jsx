@@ -2,10 +2,40 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { HERO_SLIDES } from '../data/simpulData'
 import { trackReportApi } from '../lib/api'
+import {
+  canAccessDashboard,
+  canAccessMediations,
+  canAccessStaffReports,
+  canManageUsers,
+} from '../lib/constants'
 import { Icon } from './Icon'
 
+function getHeroActions(isAuthenticated, roles) {
+  if (!isAuthenticated || roles.includes('mahasiswa')) {
+    return [
+      { label: 'Buat Laporan', path: '/lapor', icon: 'edit', primary: true },
+      { label: 'Sampaikan Aspirasi', path: '/aspirasi', icon: 'chat', primary: false },
+    ]
+  }
+  const actions = []
+  if (canAccessStaffReports(roles)) {
+    actions.push({ label: 'Antrean Laporan', path: '/staff/laporan', icon: 'inbox', primary: true })
+  }
+  if (canManageUsers(roles)) {
+    actions.push({ label: 'Manajemen Pengguna', path: '/admin/pengguna', icon: 'people', primary: actions.length === 0 })
+  } else if (canAccessDashboard(roles)) {
+    actions.push({ label: 'Dashboard Evaluasi', path: '/staff/dashboard', icon: 'grid', primary: actions.length === 0 })
+  } else if (canAccessMediations(roles)) {
+    actions.push({ label: 'Mediasi', path: '/staff/mediasi', icon: 'balance', primary: actions.length === 0 })
+  }
+  return actions.length > 0
+    ? actions
+    : [{ label: 'Buat Laporan', path: '/lapor', icon: 'edit', primary: true }]
+}
+
 export function Hero({ onNavigate, ticketInputRef }) {
-  const { saveTrackSession } = useAuth()
+  const { isAuthenticated, roles, saveTrackSession } = useAuth()
+  const heroActions = getHeroActions(isAuthenticated, roles)
   const [activeSlide, setActiveSlide] = useState(0)
   const prefersReducedMotion =
     typeof window !== 'undefined'
@@ -74,49 +104,52 @@ export function Hero({ onNavigate, ticketInputRef }) {
 
   return (
     <section className="hero">
-      <div className="w-[88%] md:w-[84%] max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(340px,430px)] xl:grid-cols-[minmax(0,1fr)_minmax(390px,460px)] gap-10 sm:gap-9 lg:gap-[clamp(36px,4.5vw,64px)] items-center pt-[102px] sm:pt-[124px] md:pt-[calc(88px+clamp(68px,6.2vw,110px))] pb-[96px] sm:pb-[108px] md:pb-[clamp(112px,9vw,152px)]">
+      <div className="w-[88%] md:w-[84%] max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(340px,430px)] xl:grid-cols-[minmax(0,1fr)_minmax(390px,460px)] gap-6 sm:gap-9 lg:gap-[clamp(36px,4.5vw,64px)] items-center pt-[80px] sm:pt-[124px] md:pt-[calc(88px+clamp(68px,6.2vw,110px))] pb-[68px] sm:pb-[108px] md:pb-[clamp(112px,9vw,152px)]">
         <div className="copy">
-          <h1 className="text-[10.4vw] sm:text-[clamp(44px,4.5vw,76px)] font-extrabold leading-[1.08] tracking-[-0.035em] mb-5 sm:mb-[26px] [text-shadow:0_2px_14px_rgba(0,0,0,0.4)]">
+          <h1 className="text-[9.6vw] sm:text-[clamp(44px,4.5vw,76px)] font-extrabold leading-[1.08] tracking-[-0.035em] mb-4 sm:mb-[26px] [text-shadow:0_2px_14px_rgba(0,0,0,0.4)]">
             Portal Pelaporan
             <span className="block text-accent">Fakultas Teknik</span>
           </h1>
-          <p className="text-[#f0f1f4] text-[15px] sm:text-[clamp(17px,1.3vw,20px)] max-w-[560px] md:max-w-[420px] xl:max-w-[480px] leading-[1.6] sm:leading-[1.65] [text-wrap:pretty] [text-shadow:0_1px_10px_rgba(0,0,0,0.4)]">
+          <p className="text-[#f0f1f4] text-[14.5px] sm:text-[clamp(17px,1.3vw,20px)] max-w-[560px] md:max-w-[420px] xl:max-w-[480px] leading-[1.55] sm:leading-[1.65] [text-wrap:pretty] [text-shadow:0_1px_10px_rgba(0,0,0,0.4)]">
             SIMPUL FT adalah ruang resmi bagi mahasiswa Fakultas Teknik UHO untuk
             menyampaikan pengaduan, mengajukan mediasi, dan memberikan aspirasi
             kepada fakultas.
           </p>
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-4 mt-6 sm:mt-[38px]">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center gap-2.5 font-semibold rounded bg-accent border border-accent text-dark hover:bg-accent-hover hover:border-accent-hover transition-colors flex-1 sm:flex-none whitespace-nowrap min-h-[48px] px-4 sm:px-[26px] py-[13px] sm:py-[15px] text-[14px] sm:text-[16px]"
-              onClick={() => onNavigate('/lapor')}
-            >
-              <Icon name="edit" className="hidden sm:inline-block" />
-              Buat Laporan
-            </button>
-            <button
-              type="button"
-              className="inline-flex items-center justify-center gap-2.5 font-semibold rounded border border-white/75 bg-dark/80 md:bg-black/35 text-white hover:bg-white/15 hover:border-white transition-colors flex-1 sm:flex-none whitespace-nowrap min-h-[48px] px-4 sm:px-[26px] py-[13px] sm:py-[15px] text-[14px] sm:text-[16px]"
-              onClick={() => onNavigate('/aspirasi')}
-            >
-              <Icon name="chat" className="hidden sm:inline-block" />
-              Sampaikan Aspirasi
-            </button>
+          <div
+            className={`${
+              heroActions.length > 1 ? 'grid grid-cols-2 items-stretch' : 'flex items-center'
+            } sm:flex sm:flex-wrap lg:flex-nowrap sm:items-center gap-2.5 sm:gap-4 mt-5 sm:mt-[38px]`}
+          >
+            {heroActions.map((action) => (
+              <button
+                key={action.path}
+                type="button"
+                className={
+                  action.primary
+                    ? 'inline-flex items-center justify-center gap-2 font-semibold rounded bg-accent border border-accent text-dark hover:bg-accent-hover hover:border-accent-hover transition-colors w-full sm:w-auto h-full sm:h-auto min-h-[44px] sm:min-h-[48px] px-3 sm:px-[26px] py-2.5 sm:py-[15px] text-[13.5px] sm:text-[16px] leading-tight text-center'
+                    : 'inline-flex items-center justify-center gap-2 font-semibold rounded border border-white/75 bg-dark/80 md:bg-black/35 text-white hover:bg-white/15 hover:border-white transition-colors w-full sm:w-auto h-full sm:h-auto min-h-[44px] sm:min-h-[48px] px-3 sm:px-[26px] py-2.5 sm:py-[15px] text-[13.5px] sm:text-[16px] leading-tight text-center'
+                }
+                onClick={() => onNavigate(action.path)}
+              >
+                <Icon name={action.icon} className="!hidden sm:!inline-block" />
+                <span>{action.label}</span>
+              </button>
+            ))}
           </div>
         </div>
 
         <aside
           id="lacak"
           aria-labelledby="lacak-title"
-          className="bg-[#141518]/85 backdrop-blur-[12px] border border-white/15 rounded-lg p-6 sm:p-8 shadow-[0_16px_38px_rgba(0,0,0,0.35)] max-w-[560px] lg:max-w-none w-full"
+          className="bg-[#141518]/85 backdrop-blur-[12px] border border-white/15 rounded-lg p-5 sm:p-8 shadow-[0_16px_38px_rgba(0,0,0,0.35)] max-w-[560px] lg:max-w-none w-full"
         >
           <h2
             id="lacak-title"
-            className="text-[21px] font-bold leading-[1.25] tracking-[-0.02em] text-white mb-2"
+            className="text-[19px] sm:text-[21px] font-bold leading-[1.25] tracking-[-0.02em] text-white mb-1.5 sm:mb-2"
           >
             Lacak Status Laporan
           </h2>
-          <p className="text-[13.5px] leading-[1.55] text-[#d6d9df] mb-5">
+          <p className="text-[13px] sm:text-[13.5px] leading-[1.5] sm:leading-[1.55] text-[#d6d9df] mb-4 sm:mb-5">
             Masukkan nomor tiket dan PIN 6 digit untuk memantau progres,
             mengirim pesan aman, atau mengunduh bukti.
           </p>

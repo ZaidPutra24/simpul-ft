@@ -7,6 +7,7 @@ export function LoginPage({ onNavigate, redirectTo = '' }) {
   const { isAuthenticated, roles, login } = useAuth()
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
+  const [rememberMe, setRememberMe] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -30,7 +31,7 @@ export function LoginPage({ onNavigate, redirectTo = '' }) {
     setError('')
     setIsSubmitting(true)
     try {
-      const me = await login(identifier.trim(), password)
+      const me = await login(identifier.trim(), password, { remember: rememberMe })
       const target =
         redirectTo && redirectTo.startsWith('/')
           ? redirectTo
@@ -56,10 +57,10 @@ export function LoginPage({ onNavigate, redirectTo = '' }) {
   return (
     <div className="min-h-screen bg-surface text-dark font-sans flex flex-col justify-between">
       {/* Main Centered Two-Panel Card */}
-      <main className="flex-1 flex items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+      <main className="flex-1 flex items-center justify-center px-3 py-5 sm:px-6 sm:py-12">
         <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-lg overflow-hidden bg-white border border-line shadow-md">
           {/* Left Institutional Panel (Charcoal + UHO Gold + White) */}
-          <aside className="lg:col-span-5 relative isolate bg-dark text-white flex flex-col justify-between p-7 sm:p-10 overflow-hidden">
+          <aside className="lg:col-span-5 relative isolate bg-dark text-white flex flex-col justify-between px-5 py-5 sm:p-8 lg:p-10 overflow-hidden">
             <img
               width="1600"
               height="900"
@@ -73,7 +74,7 @@ export function LoginPage({ onNavigate, redirectTo = '' }) {
               className="absolute inset-0 bg-gradient-to-b from-[#1c1d20]/80 via-[#1c1d20]/75 to-[#141517]/88 pointer-events-none -z-10"
             />
 
-            <div className="relative z-10 flex flex-col gap-8">
+            <div className="relative z-10 flex flex-col gap-0 lg:gap-8">
               {/* Brand Header */}
               <a
                 href="#/"
@@ -81,28 +82,28 @@ export function LoginPage({ onNavigate, redirectTo = '' }) {
                   e.preventDefault()
                   onNavigate('/')
                 }}
-                className="inline-flex items-center gap-4 w-fit"
+                className="inline-flex items-center gap-3.5 lg:gap-4 w-fit"
               >
                 <img
                   width="50"
                   height="51"
                   src="/assets/uho.webp"
                   alt="Logo Universitas Halu Oleo"
-                  className="w-[50px] h-[51px] object-contain shrink-0"
+                  className="w-[42px] h-[43px] lg:w-[50px] lg:h-[51px] object-contain shrink-0"
                 />
                 <div className="flex flex-col leading-[1.2]">
-                  <strong className="text-[22px] font-extrabold tracking-[-0.03em] text-white">
+                  <strong className="text-[19px] lg:text-[22px] font-extrabold tracking-[-0.03em] text-white">
                     SIMPUL FT
                   </strong>
-                  <small className="text-[12.5px] text-[#d6d9df] mt-0.5">
+                  <small className="text-[12px] lg:text-[12.5px] text-[#d6d9df] mt-0.5">
                     Fakultas Teknik UHO
                   </small>
                 </div>
               </a>
 
-              {/* Institutional Context */}
-              <div className="flex flex-col gap-3">
-                <h2 className="text-[24px] sm:text-[26px] font-bold leading-[1.22] tracking-[-0.025em] text-white">
+              {/* Institutional Context (desktop only so mobile form stays above the fold) */}
+              <div className="hidden lg:flex flex-col gap-3">
+                <h2 className="text-[26px] font-bold leading-[1.22] tracking-[-0.025em] text-white">
                   Sistem Informasi, Mediasi, Pengaduan, dan Umpan Balik
                 </h2>
                 <p className="text-[14.5px] leading-[1.65] text-[#d6d9df]">
@@ -115,14 +116,14 @@ export function LoginPage({ onNavigate, redirectTo = '' }) {
           </aside>
 
           {/* Right Authentication Form Panel (Crisp White) */}
-          <section className="lg:col-span-7 bg-white p-7 sm:p-12 flex flex-col justify-center">
-            <div className="w-full max-w-md mx-auto flex flex-col gap-6">
+          <section className="lg:col-span-7 bg-white p-6 sm:p-10 lg:p-12 flex flex-col justify-center">
+            <div className="w-full max-w-md mx-auto flex flex-col gap-5 sm:gap-6">
               {/* Form Heading */}
               <div className="flex flex-col gap-1.5">
-                <h1 className="text-[28px] sm:text-[34px] font-extrabold tracking-[-0.035em] text-dark leading-[1.15]">
+                <h1 className="text-[24px] sm:text-[32px] lg:text-[34px] font-extrabold tracking-[-0.035em] text-dark leading-[1.15]">
                   Masuk ke Akun
                 </h1>
-                <p className="text-[14.5px] leading-[1.6] text-muted">
+                <p className="text-[14px] sm:text-[14.5px] leading-[1.6] text-muted">
                   Gunakan NIM/NIP atau email resmi beserta kata sandi Anda untuk
                   masuk ke dashboard SIMPUL FT.
                 </p>
@@ -165,7 +166,7 @@ export function LoginPage({ onNavigate, redirectTo = '' }) {
                         setIdentifier(e.target.value)
                         if (error) setError('')
                       }}
-                      placeholder="Contoh: 20240001 atau nama@uho.ac.id"
+                      placeholder="NIM/NIP atau email"
                       className="w-full h-[46px] pl-10 pr-3.5 rounded border border-line text-[14px] text-dark placeholder:text-[#767c87] focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/35 transition-colors"
                     />
                   </div>
@@ -252,7 +253,19 @@ export function LoginPage({ onNavigate, redirectTo = '' }) {
 
                 {error && <InlineAlert tone="error">{error}</InlineAlert>}
 
-                <div className="pt-2">
+                <label className="inline-flex items-center gap-2.5 w-fit cursor-pointer select-none min-h-[36px]">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="w-[17px] h-[17px] rounded border-line text-dark accent-[#1c1d20] focus:ring-2 focus:ring-accent/50"
+                  />
+                  <span className="text-[13.5px] font-medium text-dark">
+                    Ingat saya di perangkat ini
+                  </span>
+                </label>
+
+                <div className="pt-1">
                   <button
                     type="submit"
                     disabled={isSubmitting}

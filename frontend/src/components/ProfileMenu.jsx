@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { ROLE_LABELS, getDefaultRouteForRoles } from '../lib/constants'
+import { ChangePasswordDialog } from './ChangePasswordDialog'
 import { Icon } from './Icon'
 
-export function ProfileMenu({ onNavigate }) {
-  const { user, roles, logout } = useAuth()
+export function ProfileMenu({ onNavigate, variant = 'light' }) {
+  const { user, roles, unreadCount, logout } = useAuth()
   const [open, setOpen] = useState(false)
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const containerRef = useRef(null)
 
@@ -38,6 +40,11 @@ export function ProfileMenu({ onNavigate }) {
     }
   }
 
+  const triggerTone =
+    variant === 'hero'
+      ? 'border-white/40 bg-black/25 text-white hover:bg-white/15 hover:border-white/70'
+      : 'border-line bg-white text-dark hover:bg-surface hover:border-dark/25'
+
   return (
     <div ref={containerRef} className="relative shrink-0">
       <button
@@ -47,16 +54,24 @@ export function ProfileMenu({ onNavigate }) {
         aria-haspopup="dialog"
         aria-label="Menu profil akun"
         title={user?.name || 'Profil'}
-        className="inline-flex items-center justify-center w-[42px] h-[42px] rounded border border-line bg-white text-dark hover:bg-surface hover:border-dark/25 transition-colors"
+        className={`relative inline-flex items-center justify-center w-[42px] h-[42px] rounded border transition-colors ${triggerTone}`}
       >
         <Icon name="user" className="!w-[19px] !h-[19px]" />
+        {unreadCount > 0 && variant === 'hero' && (
+          <span
+            aria-label={`${unreadCount} notifikasi belum dibaca`}
+            className="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-accent text-dark text-[11px] font-bold leading-none ring-2 ring-dark"
+          >
+            {unreadCount > 99 ? '99+' : unreadCount}
+          </span>
+        )}
       </button>
 
       {open && (
         <div
           role="dialog"
           aria-label="Informasi profil akun"
-          className="absolute right-0 mt-2 w-[272px] max-w-[calc(100vw-24px)] bg-white border border-line rounded-lg shadow-lg z-50 overflow-hidden"
+          className="fixed left-3 right-3 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[272px] bg-white border border-line rounded-lg shadow-lg z-50 overflow-hidden"
         >
           <div className="px-4 py-3.5 border-b border-line space-y-1.5">
             <p className="text-[14px] font-bold text-dark truncate">
@@ -81,17 +96,38 @@ export function ProfileMenu({ onNavigate }) {
           </div>
 
           <div className="p-1.5 space-y-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false)
-                onNavigate(getDefaultRouteForRoles(roles))
-              }}
-              className="w-full min-h-[40px] flex items-center gap-2.5 rounded px-3 text-[13px] font-semibold text-dark hover:bg-surface transition-colors text-left"
-            >
-              <Icon name="grid" className="!w-[17px] !h-[17px] text-muted" />
-              <span>{roles.includes('mahasiswa') ? 'Dashboard Saya' : 'Halaman Utama'}</span>
-            </button>
+            {(() => {
+              const defaultRoute = getDefaultRouteForRoles(roles)
+              const hasStaffDefault = defaultRoute !== '/portal'
+              return (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false)
+                      onNavigate(defaultRoute)
+                    }}
+                    className="w-full min-h-[40px] flex items-center gap-2.5 rounded px-3 text-[13px] font-semibold text-dark hover:bg-surface transition-colors text-left"
+                  >
+                    <Icon name="grid" className="!w-[17px] !h-[17px] text-muted" />
+                    <span>{hasStaffDefault ? 'Halaman Utama' : 'Dashboard Saya'}</span>
+                  </button>
+                  {hasStaffDefault && roles.includes('mahasiswa') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false)
+                        onNavigate('/portal')
+                      }}
+                      className="w-full min-h-[40px] flex items-center gap-2.5 rounded px-3 text-[13px] font-semibold text-dark hover:bg-surface transition-colors text-left"
+                    >
+                      <Icon name="edit" className="!w-[17px] !h-[17px] text-muted" />
+                      <span>Dashboard Saya</span>
+                    </button>
+                  )}
+                </>
+              )
+            })()}
             <button
               type="button"
               onClick={() => {
@@ -102,6 +138,17 @@ export function ProfileMenu({ onNavigate }) {
             >
               <Icon name="bell" className="!w-[17px] !h-[17px] text-muted" />
               <span>Notifikasi</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false)
+                setPasswordModalOpen(true)
+              }}
+              className="w-full min-h-[40px] flex items-center gap-2.5 rounded px-3 text-[13px] font-semibold text-dark hover:bg-surface transition-colors text-left"
+            >
+              <Icon name="lock" className="!w-[17px] !h-[17px] text-muted" />
+              <span>Ganti Kata Sandi</span>
             </button>
           </div>
 
@@ -118,6 +165,11 @@ export function ProfileMenu({ onNavigate }) {
           </div>
         </div>
       )}
+
+      <ChangePasswordDialog
+        open={passwordModalOpen}
+        onClose={() => setPasswordModalOpen(false)}
+      />
     </div>
   )
 }

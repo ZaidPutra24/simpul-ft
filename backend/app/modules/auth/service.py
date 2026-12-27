@@ -215,6 +215,29 @@ class AuthService:
             token_record.revoked_at = now
         self.session.commit()
 
+    def change_password(
+        self,
+        user: User,
+        current_password: str,
+        new_password: str,
+    ) -> None:
+        try:
+            password_matches = _PASSWORD_HASHER.verify(user.password_hash, current_password)
+        except (VerifyMismatchError, VerificationError, InvalidHashError):
+            password_matches = False
+        if not password_matches:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Kata sandi saat ini tidak sesuai.",
+            )
+        if new_password == current_password:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Kata sandi baru harus berbeda dari kata sandi saat ini.",
+            )
+        user.password_hash = _PASSWORD_HASHER.hash(new_password)
+        self.session.commit()
+
     @staticmethod
     def _reset_expired_window(
         throttle: AuthLoginThrottle,

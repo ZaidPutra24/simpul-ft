@@ -155,6 +155,8 @@ class ReportQueueItemRead(BaseModel):
     created_at: datetime
     updated_at: datetime
     assigned_officer_id: UUID | None = None
+    reporter_name: str | None = None
+    location: str = ""
 
 
 class ReportStaffDetailRead(BaseModel):
@@ -175,9 +177,19 @@ class ReportStaffDetailRead(BaseModel):
     first_response_at: datetime | None
     closed_at: datetime | None
     reporter_id: UUID | None
+    reporter_name: str | None = None
     reported_user_id: UUID | None
     assigned_officer_id: UUID | None
     evidence_file_ids: list[UUID]
+    timeline: list[TimelineItemRead] = Field(default_factory=list)
+    messages: list[ReportMessageRead] = Field(default_factory=list)
+
+
+class StaffOfficerRead(BaseModel):
+    id: UUID
+    name: str
+    nim_nip: str
+    role_codes: list[str]
 
 
 class StatusUpdateRequest(BaseModel):

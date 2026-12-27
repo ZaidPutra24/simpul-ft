@@ -8,6 +8,8 @@ from app.core.config import settings
 from app.db.session import get_db
 from app.modules.auth.models import User
 from app.modules.auth.schema import (
+    ChangePasswordRequest,
+    ChangePasswordResponse,
     CurrentUserResponse,
     LoginRequest,
     LogoutResponse,
@@ -27,38 +29,48 @@ def _client_ip(request: Request) -> str:
 
 
 def _set_auth_cookies(response: Response, result: AuthResult) -> None:
-    cookie_options: dict[str, object] = {
+    base_options: dict[str, object] = {
         "secure": bool(settings.auth_cookie_secure),
         "samesite": settings.auth_cookie_samesite,
-        "path": f"{settings.api_v1_prefix}/auth",
         "max_age": settings.refresh_token_ttl_days * 24 * 60 * 60,
     }
     if settings.auth_cookie_domain:
-        cookie_options["domain"] = settings.auth_cookie_domain
+        base_options["domain"] = settings.auth_cookie_domain
     response.set_cookie(
         "simpul_refresh",
         result.refresh_token,
         httponly=True,
-        **cookie_options,
+        path=f"{settings.api_v1_prefix}/auth",
+        **base_options,
     )
     response.set_cookie(
         "simpul_csrf",
         result.csrf_token,
         httponly=False,
-        **cookie_options,
+        path="/",
+        **base_options,
     )
 
 
 def _clear_auth_cookies(response: Response) -> None:
-    cookie_options: dict[str, object] = {
+    base_options: dict[str, object] = {
         "secure": bool(settings.auth_cookie_secure),
         "samesite": settings.auth_cookie_samesite,
-        "path": f"{settings.api_v1_prefix}/auth",
     }
     if settings.auth_cookie_domain:
-        cookie_options["domain"] = settings.auth_cookie_domain
-    response.delete_cookie("simpul_refresh", httponly=True, **cookie_options)
-    response.delete_cookie("simpul_csrf", httponly=False, **cookie_options)
+        base_options["domain"] = settings.auth_cookie_domain
+    response.delete_cookie(
+        "simpul_refresh",
+        httponly=True,
+        path=f"{settings.api_v1_prefix}/auth",
+        **base_options,
+    )
+    response.delete_cookie(
+        "simpul_csrf",
+        httponly=False,
+        path="/",
+        **base_options,
+    )
 
 
 def _validate_csrf(csrf_cookie: str | None, csrf_header: str | None) -> None:
@@ -147,6 +159,24 @@ def logout(
         refresh_token = payload.refresh_token if payload is not None else None
     AuthService(session).logout(refresh_token)
     return LogoutResponse()
+
+
+@router.post(
+    "/change-password",
+    response_model=ChangePasswordResponse,
+    summary="Ubah kata sandi akun aktif",
+)
+def change_password(
+    payload: ChangePasswordRequest,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+) -> ChangePasswordResponse:
+    AuthService(session).change_password(
+        user,
+        current_password=payload.current_password,
+        new_password=payload.new_password,
+    )
+    return ChangePasswordResponse()
 
 
 @router.get(

@@ -82,7 +82,7 @@ export function DashboardPage({ onNavigate }) {
     <WorkspaceLayout
       activeRoute="/staff/dashboard"
       onNavigate={onNavigate}
-      title="Dashboard Evaluasi Pimpinan"
+      title="Dashboard Evaluasi SIMPUL FT"
       subtitle="Agregat operasional SIMPUL FT. Kategori sensitif digabungkan dan disembunyikan bila total di bawah ambang privasi (< 5 kasus)."
       actions={
         <button
@@ -310,12 +310,17 @@ export function DashboardPage({ onNavigate }) {
                   return (
                     <li
                       key={row.period}
-                      className="grid grid-cols-[110px_minmax(0,1fr)_140px] items-center gap-3 text-[13.5px]"
+                      className="flex flex-col gap-1.5 sm:grid sm:grid-cols-[110px_minmax(0,1fr)_140px] sm:items-center sm:gap-3 text-[13.5px]"
                     >
-                      <span className="font-mono font-semibold text-dark">
-                        {row.period}
-                      </span>
-                      <div className="h-3 rounded bg-surface overflow-hidden">
+                      <div className="flex items-center justify-between gap-2 sm:contents">
+                        <span className="font-mono font-semibold text-dark">
+                          {row.period}
+                        </span>
+                        <span className="sm:order-3 text-right font-semibold tabular-nums text-muted text-[12.5px] sm:text-[13.5px]">
+                          {row.suppressed ? 'Disembunyikan' : `${row.count} laporan`}
+                        </span>
+                      </div>
+                      <div className="sm:order-2 h-3 rounded bg-surface overflow-hidden">
                         {!row.suppressed && (
                           <div
                             className="h-full rounded bg-accent"
@@ -323,9 +328,6 @@ export function DashboardPage({ onNavigate }) {
                           />
                         )}
                       </div>
-                      <span className="text-right font-semibold tabular-nums text-muted">
-                        {row.suppressed ? 'Disembunyikan' : `${row.count} laporan`}
-                      </span>
                     </li>
                   )
                 })}

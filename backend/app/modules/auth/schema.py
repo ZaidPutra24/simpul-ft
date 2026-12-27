@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserRead(BaseModel):
@@ -81,3 +81,12 @@ class CurrentUserResponse(BaseModel):
 
 class LogoutResponse(BaseModel):
     message: str = "Berhasil keluar."
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=256)
+    new_password: str = Field(min_length=8, max_length=256)
+
+
+class ChangePasswordResponse(BaseModel):
+    message: str = "Kata sandi berhasil diperbarui."

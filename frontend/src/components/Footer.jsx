@@ -1,4 +1,9 @@
-export function Footer({ onNavigate }) {
+import { useAuth } from '../context/AuthContext'
+import { getDefaultRouteForRoles } from '../lib/constants'
+
+export function Footer({ onNavigate, onOpenGuide }) {
+  const { isAuthenticated, roles } = useAuth()
+  const portalTarget = getDefaultRouteForRoles(roles)
   return (
     <footer className="bg-accent text-dark pt-[52px] sm:pt-[72px]">
       <div className="w-[88%] md:w-[84%] max-w-[1320px] mx-auto">
@@ -64,7 +69,10 @@ export function Footer({ onNavigate }) {
                 <li>
                   <button
                     type="button"
-                    onClick={() => onNavigate('/informasi')}
+                    onClick={() => {
+                      if (onOpenGuide) onOpenGuide()
+                      else onNavigate('/informasi')
+                    }}
                     className="hover:text-black hover:underline underline-offset-4 transition-colors"
                   >
                     Panduan & Hak Korban
@@ -73,10 +81,10 @@ export function Footer({ onNavigate }) {
                 <li>
                   <button
                     type="button"
-                    onClick={() => onNavigate('/login')}
+                    onClick={() => onNavigate(isAuthenticated ? portalTarget : '/login')}
                     className="hover:text-black hover:underline underline-offset-4 transition-colors"
                   >
-                    Masuk Akun
+                    {isAuthenticated ? 'Buka Dashboard' : 'Masuk Akun'}
                   </button>
                 </li>
               </ul>

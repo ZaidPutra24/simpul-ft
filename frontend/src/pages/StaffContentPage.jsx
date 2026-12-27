@@ -28,14 +28,21 @@ export function StaffContentPage({ onNavigate }) {
       const data = await listContentPages()
       const list = Array.isArray(data) ? data : []
       setPages(list)
-      const current = list.find((p) => p.code === selectedCode) || list[0]
-      if (current) syncForm(current)
+      setSelectedCode((prev) => {
+        const current = list.find((p) => p.code === prev) || list[0]
+        if (current) {
+          setTitle(current.title)
+          setBody(current.body)
+          return current.code
+        }
+        return prev
+      })
     } catch (err) {
       setError(err)
     } finally {
       setLoading(false)
     }
-  }, [selectedCode])
+  }, [])
 
   useEffect(() => {
     load()
@@ -104,9 +111,9 @@ export function StaffContentPage({ onNavigate }) {
                   key={page.code}
                   type="button"
                   onClick={() => handleSelect(page)}
-                  className={`min-h-[44px] px-3.5 py-2.5 rounded text-left text-[13.5px] font-semibold whitespace-nowrap lg:whitespace-normal ${
+                  className={`min-h-[44px] px-3.5 py-2.5 rounded text-left text-[13.5px] font-semibold whitespace-nowrap lg:whitespace-normal transition-colors ${
                     isSelected
-                      ? 'bg-[#fff8e1] text-dark border-l-[3px] border-accent'
+                      ? 'bg-[#fff8e1] text-dark'
                       : 'text-dark/80 hover:bg-surface'
                   }`}
                 >
@@ -118,7 +125,7 @@ export function StaffContentPage({ onNavigate }) {
 
           <form
             onSubmit={handleSave}
-            className="bg-white border border-line rounded-lg p-6 sm:p-8 space-y-5"
+            className="bg-white border border-line rounded-lg p-4 sm:p-8 space-y-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-line">
               <div>
@@ -175,7 +182,7 @@ export function StaffContentPage({ onNavigate }) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center justify-center rounded bg-accent px-6 min-h-[46px] text-[14.5px] font-semibold text-dark hover:bg-accent-hover disabled:opacity-60"
+              className="w-full sm:w-auto inline-flex items-center justify-center rounded bg-accent px-6 min-h-[46px] text-[14.5px] font-semibold text-dark hover:bg-accent-hover disabled:opacity-60"
             >
               {saving ? 'Menyimpan...' : 'Simpan & Terbitkan'}
             </button>

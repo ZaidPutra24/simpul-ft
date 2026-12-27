@@ -8,6 +8,7 @@ import {
   getMediationApi,
   listMediationMonitoringApi,
   listMediationsApi,
+  listStaffOfficersApi,
   scheduleMediationApi,
   updateMediationAgreementStatusApi,
   updateMediationResultApi,
@@ -20,6 +21,15 @@ import {
   hasAnyRole,
   toIsoUtc,
 } from '../lib/constants'
+
+const MEDIATION_TRANSITIONS = {
+  diajukan: ['dijadwalkan', 'ditolak', 'dibatalkan'],
+  dijadwalkan: ['berlangsung', 'dibatalkan', 'ditolak'],
+  berlangsung: ['selesai', 'dibatalkan'],
+  selesai: [],
+  dibatalkan: [],
+  ditolak: [],
+}
 
 export function StaffMediationsPage({ onNavigate }) {
   const { roles } = useAuth()
@@ -34,6 +44,16 @@ export function StaffMediationsPage({ onNavigate }) {
 
   const [selected, setSelected] = useState(null)
   const [loadingDetail, setLoadingDetail] = useState(false)
+  const [officers, setOfficers] = useState([])
+
+  useEffect(() => {
+    if (!canSchedule) return
+    listStaffOfficersApi()
+      .then((res) => {
+        if (Array.isArray(res)) setOfficers(res)
+      })
+      .catch(() => {})
+  }, [canSchedule])
 
   // Monitoring agreements
   const [overdueOnly, setOverdueOnly] = useState(true)
@@ -104,7 +124,8 @@ export function StaffMediationsPage({ onNavigate }) {
       setMediatorId(data.mediator_id || '')
       setPlace(data.place || '')
       setResultNote(data.result_note || '')
-      setResultStatus(data.status === 'diajukan' ? 'berlangsung' : data.status)
+      const nextAllowed = MEDIATION_TRANSITIONS[data.status] || []
+      setResultStatus(nextAllowed[0] || '')
     } catch (err) {
       setAlert({ tone: 'error', text: err?.message || 'Gagal membuka detail mediasi.' })
     } finally {
@@ -117,7 +138,7 @@ export function StaffMediationsPage({ onNavigate }) {
     if (!selected || !mediatorId.trim() || !scheduledAt || !place.trim()) {
       setAlert({
         tone: 'error',
-        text: 'UUID mediator, waktu jadwal, dan tempat mediasi wajib diisi.',
+        text: 'Mediator, waktu jadwal, dan tempat mediasi wajib diisi.',
       })
       return
     }
@@ -132,6 +153,7 @@ export function StaffMediationsPage({ onNavigate }) {
       })
       setSelected(updated)
       setScheduleNote('')
+      setResultStatus((MEDIATION_TRANSITIONS[updated.status] || [])[0] || '')
       setAlert({ tone: 'success', text: 'Jadwal mediasi berhasil disimpan.' })
       loadList()
     } catch (err) {
@@ -152,6 +174,7 @@ export function StaffMediationsPage({ onNavigate }) {
         result_note: resultNote.trim(),
       })
       setSelected(updated)
+      setResultStatus((MEDIATION_TRANSITIONS[updated.status] || [])[0] || '')
       setAlert({ tone: 'success', text: 'Hasil mediasi berhasil diperbarui.' })
       loadList()
     } catch (err) {
@@ -196,6 +219,15 @@ export function StaffMediationsPage({ onNavigate }) {
       setAlert({ tone: 'error', text: err?.message || 'Gagal mengubah status kesepakatan.' })
     }
   }
+
+  const eligibleMediators = officers.filter(
+    (u) =>
+      Array.isArray(u.role_codes) &&
+      (u.role_codes.includes('petugas_simpul') || u.role_codes.includes('admin_simpul'))
+  )
+  const allowedMediationTransitions = selected
+    ? MEDIATION_TRANSITIONS[selected.status] || []
+    : []
 
   return (
     <WorkspaceLayout
@@ -347,7 +379,7 @@ export function StaffMediationsPage({ onNavigate }) {
           {loadingDetail && <LoadingState label="Memuat detail mediasi..." />}
 
           {!loadingDetail && selected && (
-            <section className="bg-white border border-line rounded-lg p-6 space-y-6">
+            <section className="bg-white border border-line rounded-lg p-4 sm:p-6 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
                 <div>
                   <p className="font-mono text-[12.5px] font-bold text-accent-ink">
@@ -368,16 +400,32 @@ export function StaffMediationsPage({ onNavigate }) {
                     </h3>
                     <div>
                       <label htmlFor="med-mediator" className="block text-[13px] font-bold text-dark mb-1">
-                        UUID Mediator
+                        {eligibleMediators.length > 0 ? 'Pilih Mediator' : 'UUID Mediator'}
                       </label>
-                      <input
-                        id="med-mediator"
-                        type="text"
-                        value={mediatorId}
-                        onChange={(e) => setMediatorId(e.target.value)}
-                        placeholder="UUID akun mediator"
-                        className="w-full h-[42px] px-3 rounded border border-line font-mono text-[13px]"
-                      />
+                      {eligibleMediators.length > 0 ? (
+                        <select
+                          id="med-mediator"
+                          value={mediatorId}
+                          onChange={(e) => setMediatorId(e.target.value)}
+                          className="w-full h-[42px] px-3 rounded border border-line bg-white text-[13.5px]"
+                        >
+                          <option value="">Pilih petugas mediator...</option>
+                          {eligibleMediators.map((u) => (
+                            <option key={u.id} value={u.id}>
+                              {u.name} ({u.nim_nip})
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          id="med-mediator"
+                          type="text"
+                          value={mediatorId}
+                          onChange={(e) => setMediatorId(e.target.value)}
+                          placeholder="UUID akun mediator"
+                          className="w-full h-[42px] px-3 rounded border border-line font-mono text-[13px]"
+                        />
+                      )}
                     </div>
                     <div>
                       <label htmlFor="med-sched-at" className="block text-[13px] font-bold text-dark mb-1">
@@ -431,43 +479,53 @@ export function StaffMediationsPage({ onNavigate }) {
                     <h3 className="text-[16px] font-bold text-dark">
                       Perbarui Status & Hasil Mediasi
                     </h3>
-                    <div>
-                      <label htmlFor="med-res-status" className="block text-[13px] font-bold text-dark mb-1">
-                        Status Mediasi
-                      </label>
-                      <select
-                        id="med-res-status"
-                        value={resultStatus}
-                        onChange={(e) => setResultStatus(e.target.value)}
-                        className="w-full h-[42px] px-3 rounded border border-line bg-white text-[13.5px]"
-                      >
-                        {Object.entries(MEDIATION_STATUS_META).map(([k, meta]) => (
-                          <option key={k} value={k}>
-                            {meta.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="med-res-note" className="block text-[13px] font-bold text-dark mb-1">
-                        Catatan Hasil
-                      </label>
-                      <textarea
-                        id="med-res-note"
-                        rows={4}
-                        value={resultNote}
-                        onChange={(e) => setResultNote(e.target.value)}
-                        placeholder="Ringkasan hasil pertemuan mediasi..."
-                        className="w-full p-3 rounded border border-line text-[13.5px]"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={savingResult}
-                      className="rounded bg-dark px-5 min-h-[44px] text-[13.5px] font-semibold text-white hover:bg-[#32353b] disabled:opacity-60"
-                    >
-                      {savingResult ? 'Menyimpan...' : 'Simpan Hasil Mediasi'}
-                    </button>
+                    {allowedMediationTransitions.length === 0 ? (
+                      <p className="text-[13.5px] text-muted">
+                        Mediasi berada pada status akhir (
+                        <strong>{MEDIATION_STATUS_META[selected.status]?.label || selected.status}</strong>
+                        ) dan tidak dapat diubah lagi.
+                      </p>
+                    ) : (
+                      <>
+                        <div>
+                          <label htmlFor="med-res-status" className="block text-[13px] font-bold text-dark mb-1">
+                            Status Mediasi
+                          </label>
+                          <select
+                            id="med-res-status"
+                            value={resultStatus}
+                            onChange={(e) => setResultStatus(e.target.value)}
+                            className="w-full h-[42px] px-3 rounded border border-line bg-white text-[13.5px]"
+                          >
+                            {allowedMediationTransitions.map((k) => (
+                              <option key={k} value={k}>
+                                {MEDIATION_STATUS_META[k]?.label || k}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div>
+                          <label htmlFor="med-res-note" className="block text-[13px] font-bold text-dark mb-1">
+                            Catatan Hasil
+                          </label>
+                          <textarea
+                            id="med-res-note"
+                            rows={4}
+                            value={resultNote}
+                            onChange={(e) => setResultNote(e.target.value)}
+                            placeholder="Ringkasan hasil pertemuan mediasi..."
+                            className="w-full p-3 rounded border border-line text-[13.5px]"
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={savingResult || !resultStatus}
+                          className="rounded bg-dark px-5 min-h-[44px] text-[13.5px] font-semibold text-white hover:bg-[#32353b] disabled:opacity-60"
+                        >
+                          {savingResult ? 'Menyimpan...' : 'Simpan Hasil Mediasi'}
+                        </button>
+                      </>
+                    )}
                   </form>
                 )}
               </div>

@@ -296,10 +296,10 @@ export function TrackReportPage({ ticketParam = '', onNavigate }) {
   const currentStep = detail ? (REPORT_STATUS_META[detail.status]?.stepIndex ?? -1) : -1
 
   return (
-    <main className="py-8 sm:py-10 px-5 sm:px-8">
-      <div className="max-w-[1360px] mx-auto space-y-8">
+    <main className="py-6 sm:py-10 px-4 sm:px-8">
+      <div className="max-w-[1360px] mx-auto space-y-6 sm:space-y-8">
         <div>
-          <h1 className="text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
+          <h1 className="text-[24px] sm:text-[34px] lg:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.15]">
             Pelacakan & Komunikasi Laporan
           </h1>
           <p className="mt-2.5 text-muted max-w-[680px] leading-[1.6]">
@@ -531,25 +531,29 @@ export function TrackReportPage({ ticketParam = '', onNavigate }) {
                       keterangan tambahan kepada petugas di bawah ini.
                     </p>
                   ) : (
-                    <ul className="space-y-3 mb-5 max-h-[400px] overflow-y-auto pr-1">
+                    <ul className="space-y-2.5 mb-5 max-h-[400px] overflow-y-auto pr-1">
                       {detail.messages.map((msg) => (
                         <li
                           key={msg.id}
-                          className={`rounded-lg border p-3.5 text-[14px] ${
-                            msg.is_self
-                              ? 'border-accent/50 bg-[#fff8e1] ml-6'
-                              : 'border-line bg-surface mr-6'
-                          }`}
+                          className={`flex ${msg.is_self ? 'justify-end' : 'justify-start'}`}
                         >
-                          <div className="flex items-center justify-between gap-2 text-[12px] text-muted mb-1">
-                            <strong className="text-dark">
+                          <div
+                            className={`w-fit max-w-[82%] rounded-2xl border px-3.5 py-2.5 text-[14px] ${
+                              msg.is_self
+                                ? 'rounded-br-sm border-accent/50 bg-[#fff8e1]'
+                                : 'rounded-bl-sm border-line bg-surface'
+                            }`}
+                          >
+                            <p className="text-[11.5px] font-bold text-dark/80 mb-0.5">
                               {msg.is_self ? 'Anda (Pelapor)' : 'Petugas SIMPUL'}
-                            </strong>
-                            <span>{formatDateTime(msg.created_at)}</span>
+                            </p>
+                            <p className="text-dark leading-[1.5] whitespace-pre-wrap break-words">
+                              {msg.body}
+                            </p>
+                            <p className="mt-1 text-[11px] text-muted text-right">
+                              {formatDateTime(msg.created_at)}
+                            </p>
                           </div>
-                          <p className="text-dark leading-[1.55] whitespace-pre-line">
-                            {msg.body}
-                          </p>
                         </li>
                       ))}
                     </ul>

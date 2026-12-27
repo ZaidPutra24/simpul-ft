@@ -24,20 +24,20 @@ export function InfoDialog({ category, onClose, onStartReport }) {
     <dialog
       ref={dialogRef}
       aria-labelledby="dialog-title"
-      className="p-8 sm:p-11"
+      className="p-5 sm:p-10 w-[calc(100%-24px)] max-w-[540px] max-h-[85vh] overflow-y-auto"
       onClose={onClose}
       onClick={handleBackdropClick}
     >
       <button
         type="button"
-        className="close absolute top-2.5 right-3.5 text-[28px] w-11 h-11 grid place-items-center"
+        className="close absolute top-2.5 right-3 text-[28px] w-11 h-11 grid place-items-center"
         aria-label="Tutup dialog"
         onClick={onClose}
       >
         ×
       </button>
 
-      <h2 id="dialog-title">{category?.name}</h2>
+      <h2 id="dialog-title" className="pr-10">{category?.name}</h2>
 
       {category && (
         <div id="content">
@@ -74,12 +74,12 @@ export function InfoDialog({ category, onClose, onStartReport }) {
         </div>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
         {category && (
           <button
             type="button"
             onClick={() => onStartReport(category.code)}
-            className="inline-flex items-center justify-center font-semibold rounded bg-accent border border-accent text-dark hover:bg-accent-hover transition-colors px-6 min-h-[46px] text-[14.5px]"
+            className="w-full sm:w-auto inline-flex items-center justify-center font-semibold rounded bg-accent border border-accent text-dark hover:bg-accent-hover transition-colors px-6 min-h-[46px] text-[14.5px]"
           >
             Laporkan Kategori Ini
           </button>
@@ -87,7 +87,7 @@ export function InfoDialog({ category, onClose, onStartReport }) {
         <button
           type="button"
           id="done"
-          className="inline-flex items-center justify-center font-semibold rounded border border-dark/25 bg-white text-dark hover:border-dark transition-colors px-6 min-h-[46px] text-[14.5px]"
+          className="w-full sm:w-auto inline-flex items-center justify-center font-semibold rounded border border-dark/25 bg-white text-dark hover:border-dark transition-colors px-6 min-h-[46px] text-[14.5px]"
           onClick={onClose}
         >
           Tutup

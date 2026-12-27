@@ -98,7 +98,7 @@ export function NotificationBell({ onNavigate, variant = 'light' }) {
         <div
           role="dialog"
           aria-label="Notifikasi terbaru"
-          className="absolute right-0 mt-2 w-[340px] max-w-[calc(100vw-24px)] bg-white border border-line rounded-lg shadow-lg z-50 overflow-hidden"
+          className="fixed left-3 right-3 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[340px] bg-white border border-line rounded-lg shadow-lg z-50 overflow-hidden"
         >
           <div className="px-4 py-3 border-b border-line flex items-center justify-between gap-2">
             <h2 className="text-[14px] font-bold text-dark">Notifikasi</h2>

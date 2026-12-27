@@ -250,9 +250,9 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
 
   if (submitted) {
     return (
-      <main className="py-8 sm:py-10 px-5 sm:px-8 lg:px-10">
+      <main className="py-6 sm:py-10 px-4 sm:px-8">
         <div className="max-w-[780px] mx-auto">
-          <div className="bg-white border border-line rounded-lg p-7 sm:p-10 shadow-sm">
+          <div className="bg-white border border-line rounded-lg p-5 sm:p-10 shadow-sm">
             <div className="inline-flex items-center rounded bg-[#e9f8ef] border border-[#b6e4c8] px-3 py-1.5 text-[12.5px] font-semibold text-[#146c3a] mb-5">
               Laporan berhasil diterima sistem
             </div>
@@ -344,10 +344,10 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
   }
 
   return (
-    <main className="py-8 sm:py-10 px-5 sm:px-8">
+    <main className="py-6 sm:py-10 px-4 sm:px-8">
       <div className="max-w-[1360px] mx-auto space-y-6">
         <div>
-          <h1 className="text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.12]">
+          <h1 className="text-[24px] sm:text-[34px] lg:text-[38px] font-extrabold tracking-[-0.035em] text-dark leading-[1.15]">
             Buat Laporan Pengaduan
           </h1>
           <p className="mt-3 text-muted leading-[1.6]">
@@ -359,7 +359,7 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
 
         <section
           aria-labelledby="panduan-singkat-heading"
-          className="bg-white border border-line rounded-lg px-6 py-5 sm:px-9 sm:py-6 space-y-3"
+          className="bg-white border border-line rounded-lg px-4 py-4 sm:px-9 sm:py-6 space-y-3"
         >
           <h2
             id="panduan-singkat-heading"
@@ -385,7 +385,7 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="bg-white border border-line rounded-lg p-6 sm:p-9 space-y-8"
+          className="bg-white border border-line rounded-lg p-4 sm:p-9 space-y-7 sm:space-y-8"
         >
             {/* 1. Kategori */}
             <fieldset>
@@ -777,7 +777,7 @@ export function ReportPage({ onNavigate, initialCategory = '' }) {
               <button
                 type="submit"
                 disabled={isSubmitting || requiresLogin}
-                className="inline-flex items-center justify-center rounded bg-accent px-7 min-h-[48px] text-[15px] font-semibold text-dark hover:bg-accent-hover disabled:opacity-60 transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center rounded bg-accent px-7 min-h-[48px] text-[15px] font-semibold text-dark hover:bg-accent-hover disabled:opacity-60 transition-colors"
               >
                 {isSubmitting ? 'Mengirim Laporan...' : 'Kirim Laporan'}
               </button>

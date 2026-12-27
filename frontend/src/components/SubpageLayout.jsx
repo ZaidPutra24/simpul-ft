@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import {
-  ROLE_LABELS,
   canAccessDashboard,
   canAccessMediations,
   canAccessStaffAspirations,
@@ -62,9 +61,8 @@ function buildBreadcrumbs(activeRoute) {
 }
 
 export function SubpageLayout({ activeRoute, onNavigate, children }) {
-  const { isAuthenticated, user, roles, unreadCount, logout } = useAuth()
+  const { isAuthenticated, roles, unreadCount } = useAuth()
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [loggingOut, setLoggingOut] = useState(false)
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1'
@@ -96,17 +94,6 @@ export function SubpageLayout({ activeRoute, onNavigate, children }) {
   const go = (path) => {
     setDrawerOpen(false)
     onNavigate(path)
-  }
-
-  const handleLogout = async () => {
-    setLoggingOut(true)
-    try {
-      await logout()
-      setDrawerOpen(false)
-      onNavigate('/')
-    } finally {
-      setLoggingOut(false)
-    }
   }
 
   const navGroups = []
@@ -239,38 +226,21 @@ export function SubpageLayout({ activeRoute, onNavigate, children }) {
         ))}
       </nav>
 
-      {/* Bottom Account Section */}
-      <div className={`border-t border-white/10 bg-dark-alt ${isCollapsed ? 'p-2.5' : 'p-4'}`}>
+      {/* Bottom Sidebar Footer */}
+      <div className={`border-t border-white/10 bg-dark-alt ${isCollapsed ? 'p-2.5' : 'p-3'}`}>
         {isAuthenticated ? (
-          isCollapsed ? (
-            <button
-              type="button"
-              title="Keluar Akun"
-              aria-label="Keluar Akun"
-              disabled={loggingOut}
-              onClick={handleLogout}
-              className="w-full min-h-[44px] inline-flex items-center justify-center rounded border border-white/20 bg-white/5 text-white hover:bg-white/10 disabled:opacity-60 transition-colors"
-            >
-              <Icon name="logout" className="!w-[18px] !h-[18px]" />
-            </button>
-          ) : (
-            <div className="space-y-3">
-              <div className="min-w-0">
-                <p className="text-[13.5px] font-bold text-white truncate">{user?.name}</p>
-                <p className="text-[12px] text-[#b4bac4] truncate">
-                  {roles.map((r) => ROLE_LABELS[r] || r).join(', ')}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={loggingOut}
-                onClick={handleLogout}
-                className="w-full min-h-[44px] inline-flex items-center justify-center rounded border border-white/20 bg-white/5 px-4 text-[13.5px] font-semibold text-white hover:bg-white/10 disabled:opacity-60 transition-colors"
-              >
-                {loggingOut ? 'Keluar...' : 'Keluar Akun'}
-              </button>
-            </div>
-          )
+          <button
+            type="button"
+            title={isCollapsed ? 'Kembali ke Beranda' : undefined}
+            aria-label={isCollapsed ? 'Kembali ke Beranda' : undefined}
+            onClick={() => go('/')}
+            className={`w-full min-h-[44px] inline-flex items-center rounded text-[13.5px] font-semibold text-[#d8dce2] hover:bg-white/[0.08] hover:text-white transition-colors ${
+              isCollapsed ? 'justify-center px-0' : 'gap-3 px-3'
+            }`}
+          >
+            <Icon name="home" className="!w-[18px] !h-[18px] text-[#9ea4af] shrink-0" />
+            {!isCollapsed && <span className="truncate">Kembali ke Beranda</span>}
+          </button>
         ) : isCollapsed ? (
           <button
             type="button"
@@ -283,7 +253,7 @@ export function SubpageLayout({ activeRoute, onNavigate, children }) {
             <Icon name="user" className="!w-[18px] !h-[18px]" />
           </button>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-2.5 p-1">
             <p className="text-[12px] leading-[1.5] text-[#c4c9d1]">
               Masuk untuk membuat laporan, aspirasi, atau memantau riwayat akun Anda.
             </p>
@@ -300,6 +270,59 @@ export function SubpageLayout({ activeRoute, onNavigate, children }) {
       </div>
     </>
   )
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-surface flex flex-col">
+        <header className="sticky top-0 z-30 h-[64px] bg-dark text-white border-b border-white/10 px-4 sm:px-8 flex items-center">
+          <div className="w-full max-w-[1360px] mx-auto flex items-center justify-between gap-3">
+            <a
+              href="#/"
+              onClick={(e) => {
+                e.preventDefault()
+                go('/')
+              }}
+              className="flex items-center gap-2.5 min-w-0"
+            >
+              <img
+                width="36"
+                height="37"
+                src="/assets/uho.webp"
+                alt="Logo Universitas Halu Oleo"
+                className="w-[36px] h-[37px] object-contain shrink-0"
+              />
+              <span className="leading-[1.18] truncate">
+                <strong className="block text-[17px] tracking-[-0.4px] text-white">
+                  SIMPUL FT
+                </strong>
+                <small className="block text-[11.5px] text-[#c4c9d1]">
+                  Fakultas Teknik UHO
+                </small>
+              </span>
+            </a>
+
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => go('/')}
+                className="inline-flex items-center justify-center rounded border border-white/25 bg-white/5 px-3 sm:px-4 min-h-[42px] text-[13px] font-semibold text-white hover:bg-white/10 transition-colors"
+              >
+                Beranda
+              </button>
+              <button
+                type="button"
+                onClick={() => go('/login')}
+                className="inline-flex items-center justify-center rounded bg-accent px-3.5 sm:px-4 min-h-[42px] text-[13px] font-semibold text-dark hover:bg-accent-hover transition-colors"
+              >
+                Masuk
+              </button>
+            </div>
+          </div>
+        </header>
+        <div className="flex-1">{children}</div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-surface flex flex-col lg:flex-row">
@@ -346,14 +369,7 @@ export function SubpageLayout({ activeRoute, onNavigate, children }) {
         {isAuthenticated ? (
           <div className="flex items-center gap-2 shrink-0">
             <NotificationBell onNavigate={go} variant="dark" />
-            <button
-              type="button"
-              disabled={loggingOut}
-              onClick={handleLogout}
-              className="inline-flex items-center justify-center rounded border border-white/20 bg-white/5 px-3 min-h-[42px] text-[13px] font-semibold text-white hover:bg-white/10 disabled:opacity-60 shrink-0"
-            >
-              {loggingOut ? '...' : 'Keluar'}
-            </button>
+            <ProfileMenu onNavigate={go} variant="hero" />
           </div>
         ) : (
           <button

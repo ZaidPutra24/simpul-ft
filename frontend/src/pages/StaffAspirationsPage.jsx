@@ -122,7 +122,7 @@ export function StaffAspirationsPage({ onNavigate }) {
           {items.map((item) => (
             <article
               key={item.id}
-              className="bg-white border border-line rounded-lg p-6 space-y-3"
+              className="bg-white border border-line rounded-lg p-4 sm:p-6 space-y-3"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
