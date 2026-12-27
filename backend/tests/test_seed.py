@@ -34,8 +34,13 @@ def test_reference_and_development_seed_are_idempotent(db_session: Session, monk
         db_session.scalar(select(StudyProgram.id).where(StudyProgram.code == "PRODI-TEST"))
         is not None
     )
+    for code in ("TI", "TS", "TL", "TA", "TE", "TM", "TK"):
+        assert (
+            db_session.scalar(select(StudyProgram.id).where(StudyProgram.code == code)) is not None
+        )
     test_user = db_session.scalar(select(User).where(User.nim_nip == "DEV-MAHASISWA"))
     assert test_user is not None
+    assert test_user.email.endswith("@simpul.uho.ac.id")
     assert test_user.password_hash.startswith("$argon2")
     assert test_user.password_hash != "test-only-development-password"
 

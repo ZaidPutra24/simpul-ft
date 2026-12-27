@@ -100,7 +100,7 @@ export function Header({ onNavigate, onOpenGuide }) {
               if (onOpenGuide) onOpenGuide()
               else onNavigate('/informasi')
             }}
-            className="md:hidden block w-full text-left py-2.5 text-[15px] font-medium"
+            className="sm:hidden block w-full text-left py-2.5 text-[15px] font-medium"
           >
             Panduan & Hak Korban
           </button>
@@ -116,7 +116,7 @@ export function Header({ onNavigate, onOpenGuide }) {
           </button>
         </nav>
 
-        <div className="flex items-center gap-3 sm:gap-5 ml-auto md:ml-0">
+        <div className="flex items-center gap-3 sm:gap-5 ml-auto min-[851px]:ml-0">
           <button
             type="button"
             className="guide hidden sm:inline-flex items-center gap-2 text-[14px] sm:text-[15px] font-semibold min-h-[44px] py-2 hover:underline underline-offset-[5px]"

@@ -7,6 +7,8 @@ Create Date: 2026-12-23
 
 from collections.abc import Sequence
 
+from sqlalchemy import text
+
 from alembic import op
 
 revision: str = "0004_report_cancelled_status"
@@ -20,8 +22,17 @@ _REPORT_STATUSES = (
 )
 
 
+def _is_mariadb() -> bool:
+    conn = op.get_bind()
+    version = str(conn.execute(text("SELECT VERSION()")).scalar() or "")
+    return "mariadb" in version.lower()
+
+
 def _replace_check(table: str, old_name: str, new_name: str, expr: str) -> None:
-    op.execute(f"ALTER TABLE {table} DROP CHECK {old_name}")
+    if _is_mariadb():
+        op.execute(f"ALTER TABLE {table} DROP CONSTRAINT IF EXISTS {old_name}")
+    else:
+        op.execute(f"ALTER TABLE {table} DROP CHECK {old_name}")
     op.execute(f"ALTER TABLE {table} ADD CONSTRAINT {new_name} CHECK ({expr})")
 
 

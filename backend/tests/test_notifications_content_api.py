@@ -339,11 +339,11 @@ def test_content_pages_placeholder_and_admin_only_update(database_client, db_ses
     assert pages.status_code == 200
     codes = {item["code"] for item in pages.json()}
     assert codes == {"panduan", "hak_korban", "prosedur", "kontak_pendampingan"}
-    assert all("PLACEHOLDER" in item["body"] for item in pages.json())
+    assert all("[PLACEHOLDER" not in item["body"] and item["body"].strip() for item in pages.json())
 
     contact = database_client.get("/api/v1/simpul/content/kontak_pendampingan")
     assert contact.status_code == 200
-    assert "Jangan mengarang nomor kontak" in contact.json()["body"]
+    assert "Kelola Konten" in contact.json()["body"]
 
     denied = database_client.put(
         "/api/v1/simpul/staff/content/panduan",

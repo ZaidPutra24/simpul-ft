@@ -82,7 +82,7 @@ async function rawFetch(path, options = {}) {
     })
   } catch {
     throw new ApiError(
-      'Tidak dapat terhubung ke server backend SIMPUL FT. Pastikan server API berjalan di http://127.0.0.1:8000.',
+      'Tidak dapat terhubung ke server SIMPUL FT. Periksa koneksi internet Anda atau coba beberapa saat lagi.',
       { status: 0, code: 'network_error' }
     )
   }

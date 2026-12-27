@@ -495,9 +495,6 @@ body:has(dialog[open]) {
   header .menu[aria-expanded='true'] span:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
   }
-  header .guide {
-    margin-left: auto;
-  }
   header nav {
     display: block;
     position: absolute;

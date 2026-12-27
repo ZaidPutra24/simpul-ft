@@ -15,7 +15,13 @@ from app.modules.users.router import router as users_router
 
 configure_logging()
 
-app = FastAPI(title=settings.app_name)
+_is_production = settings.app_env.lower() == "production"
+app = FastAPI(
+    title=settings.app_name,
+    docs_url=None if _is_production else "/docs",
+    redoc_url=None if _is_production else "/redoc",
+    openapi_url=None if _is_production else "/openapi.json",
+)
 install_error_handlers(app)
 app.add_middleware(
     CORSMiddleware,

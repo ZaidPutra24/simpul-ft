@@ -6,7 +6,7 @@ from app.main import app
 def test_openapi_has_tags_summaries_and_examples() -> None:
     spec = app.openapi()
 
-    assert len(spec["paths"]) == 45
+    assert len(spec["paths"]) == 47
     assert len(spec["tags"]) == 10
 
     for path, path_item in spec["paths"].items():

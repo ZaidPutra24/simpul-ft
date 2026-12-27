@@ -1,4 +1,4 @@
-﻿# SIMPUL FT API — Kontrak Lengkap (Tahap 1–11)
+# SIMPUL FT API — Kontrak Lengkap (Tahap 1–11)
 
 Base URL: `http://127.0.0.1:8000/api/v1` (semua path di bawah relatif terhadap `/api/v1`).
 
@@ -21,7 +21,7 @@ Frontend development berjalan di `http://localhost:5173` **atau** `http://127.0.
 | `AUTH_COOKIE_SAMESITE` | `lax` | Cukup untuk `localhost`/`127.0.0.1` (same-site) |
 | `AUTH_COOKIE_SECURE` | `false` (`APP_ENV=development`), `true` di luar development | `SameSite=None` hanya boleh dengan `Secure=true` |
 | `AUTH_COOKIE_DOMAIN` | kosong | Set hanya bila lintas subdomain; mis. `.ft.ac.id` |
-| Path cookie | `/api/v1/auth` | Cookie hanya dikirim ke endpoint auth |
+| Path cookie | `simpul_refresh`: `/api/v1/auth`; `simpul_csrf`: `/` | Refresh token hanya dikirim ke endpoint auth; cookie CSRF dapat dibaca frontend pada `/` untuk refresh & logout |
 
 Aturan frontend:
 
@@ -188,7 +188,7 @@ Transisi lain → 409. Status `ditolak` wajib disertai alasan (`note`).
 - `Notification.type`: `status_changed`, `new_message`, `assignment`, `mediation_scheduled`,
   `response_target_breach`. Template tetap generik, **tanpa** nomor tiket, uraian, lokasi, atau nama.
 - Halaman konten (`GET /simpul/content`): `panduan`, `hak_korban`, `prosedur`,
-  `kontak_pendampingan`. Isi awal placeholder; admin mengisi lewat
+  `kontak_pendampingan`. Tersedia teks bawaan resmi SIMPUL FT; admin dapat mengubahnya lewat
   `PUT /simpul/staff/content/{code}`.
 
 ---
@@ -233,6 +233,7 @@ atau Bearer), **Login** (Bearer), serta peran tertentu. Semua path diawali `/api
 | POST | `/auth/refresh` | Publik + cookie/CSRF (atau body) | Rotasi refresh token |
 | POST | `/auth/logout` | Publik + cookie/CSRF (atau body) | Cabut refresh token, hapus cookie |
 | GET | `/auth/me` | Login (semua peran) | Identitas, peran, izin aktif |
+| POST | `/auth/change-password` | Login (semua peran) | Ganti kata sandi akun sendiri (verifikasi sandi lama, Argon2) |
 
 ### Pengguna (`/users`)
 
@@ -264,8 +265,9 @@ atau Bearer), **Login** (Bearer), serta peran tertentu. Semua path diawali `/api
 
 | Method | Path | Akses | Ringkasan |
 | --- | --- | --- | --- |
-| GET | `/simpul/staff/reports` | `admin_simpul`, `satgas_ppkpt`, `petugas_simpul`, `super_admin` (cakupan peran/penugasan) | Antrean laporan + filter + paginasi |
-| GET | `/simpul/staff/reports/{report_id}` | Petugas berwenang/penugasan | Detail petugas (RAHASIA menyembunyikan `reporter_id`) |
+| GET | `/simpul/staff/reports` | `admin_simpul`, `satgas_ppkpt`, `petugas_simpul`, `super_admin`, `auditor` (cakupan peran/penugasan) | Antrean laporan + filter + paginasi (menyertakan `location` dan `reporter_name` khusus `TERBUKA`) |
+| GET | `/simpul/staff/reports/{report_id}` | Petugas berwenang/penugasan | Detail petugas termasuk `timeline`, `messages`, dan `reporter_name` khusus `TERBUKA` (`RAHASIA` menyembunyikan `reporter_id` dan nama) |
+| GET | `/simpul/staff/officers` | `admin_simpul`, `satgas_ppkpt`, `super_admin` | Daftar petugas aktif untuk dropdown penugasan & mediator |
 | PATCH | `/simpul/staff/reports/{report_id}/status` | Verifikator/petugas/satgas sesuai status & sensitivitas | Ubah status sesuai state machine |
 | PATCH | `/simpul/staff/reports/{report_id}/category?category_code=` | `admin_simpul`, `satgas_ppkpt`, `super_admin` | Ubah kategori; bila menjadi sensitif, mediasi berjalan dibatalkan |
 | POST | `/simpul/staff/reports/{report_id}/messages` | Petugas bertugas / admin / satgas / super_admin | Pesan ke pelapor |

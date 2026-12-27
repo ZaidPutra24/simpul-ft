@@ -18,6 +18,17 @@ ROLES: tuple[tuple[RoleCode, str], ...] = (
     (RoleCode.SUPER_ADMIN, "Super Admin"),
 )
 
+STUDY_PROGRAMS: tuple[tuple[str, str], ...] = (
+    ("TI", "Teknik Informatika"),
+    ("TS", "Teknik Sipil"),
+    ("TL", "Teknik Lingkungan dan Rekayasa Infrastruktur"),
+    ("TA", "Teknik Arsitektur"),
+    ("TE", "Teknik Elektro"),
+    ("TM", "Teknik Mesin"),
+    ("TK", "Teknik Kelautan"),
+    ("PRODI-TEST", "Program Studi Contoh"),
+)
+
 CATEGORIES: tuple[tuple[str, str, bool, bool], ...] = (
     ("kekerasan", "Kekerasan", True, False),
     ("perundungan", "Perundungan", True, False),
@@ -35,8 +46,9 @@ def seed_reference_data(session: Session) -> None:
         if session.scalar(select(Role).where(Role.code == role_code)) is None:
             session.add(Role(code=role_code, name=role_name))
 
-    if session.scalar(select(StudyProgram).where(StudyProgram.code == "PRODI-TEST")) is None:
-        session.add(StudyProgram(code="PRODI-TEST", name="Program Studi Contoh"))
+    for prodi_code, prodi_name in STUDY_PROGRAMS:
+        if session.scalar(select(StudyProgram).where(StudyProgram.code == prodi_code)) is None:
+            session.add(StudyProgram(code=prodi_code, name=prodi_name))
 
     for code, name, is_sensitive, allow_mediation in CATEGORIES:
         if session.scalar(select(ReportCategory).where(ReportCategory.code == code)) is None:
@@ -73,7 +85,7 @@ def seed_development_accounts(session: Session, password: str) -> None:
             user = User(
                 nim_nip=nim_nip,
                 name=f"Akun Uji {role_name}",
-                email=f"dev-{role_code.value}@example.test",
+                email=f"dev-{role_code.value}@simpul.uho.ac.id",
                 password_hash=password_hasher.hash(password),
                 prodi_id=study_program.id,
                 is_active=True,
